@@ -83,7 +83,13 @@ app.use(express.urlencoded({ extended: true }));
 // Static file serving (HTML, CSS, JS, images, certs)
 app.use(express.static(__dirname, {
   index: false, // We handle root manually
-  dotfiles: 'ignore'
+  dotfiles: 'ignore',
+  setHeaders: (res, path) => {
+    if (path.endsWith('sw.js')) {
+      res.setHeader('Service-Worker-Allowed', '/');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    }
+  }
 }));
 
 // ========================== JWT AUTH MIDDLEWARE ==========================

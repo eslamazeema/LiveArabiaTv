@@ -2550,5 +2550,105 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   setTimeout(syncMatchCenterHeight, 100);
   setTimeout(syncMatchCenterHeight, 600);
+
+  
+// ==================== TOAST NOTIFICATION ====================
+function showToast(message, type = 'info') {
+  // Remove any existing toast
+  const existing = document.getElementById('pwa-toast-msg');
+  if (existing) existing.remove();
+
+  const toast = document.createElement('div');
+  toast.id = 'pwa-toast-msg';
+  toast.textContent = message;
+  Object.assign(toast.style, {
+    position: 'fixed',
+    bottom: '24px',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    background: type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#1a73e8',
+    color: '#fff',
+    padding: '12px 24px',
+    borderRadius: '8px',
+    fontSize: '14px',
+    fontFamily: 'Cairo, sans-serif',
+    zIndex: '99999',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
+    direction: 'rtl',
+    maxWidth: '90vw',
+    textAlign: 'center',
+    opacity: '0',
+    transition: 'opacity 0.3s ease'
+  });
+  document.body.appendChild(toast);
+  // Fade in
+  requestAnimationFrame(() => { toast.style.opacity = '1'; });
+  // Fade out after 4s
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 400);
+  }, 4000);
+}
+// ============================================================
+// ==================== PWA INSTALL & SERVICE WORKER SETUP ====================
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => {
+          console.log('✅ [PWA] Service Worker registered successfully, scope:', reg.scope);
+        })
+        .catch(err => {
+          console.warn('⚠️ [PWA] Service Worker registration failed:', err);
+        });
+    });
+  }
+
+  let deferredPrompt = null;
+  const installAppBtn = document.getElementById('installAppBtn');
+  const downloadAppBtn = document.getElementById('downloadAppBtn');
+
+  // Helper: trigger PWA install prompt
+  async function triggerInstallPrompt() {
+    if (!deferredPrompt) {
+      showToast('📱 لتثبيت التطبيق: افتح قائمة المتصفح واختر "إضافة إلى الشاشة الرئيسية"', 'info');
+      return;
+    }
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    console.log(`[PWA] User response to install prompt: ${outcome}`);
+    if (outcome === 'accepted') {
+      showToast('✅ جارٍ تثبيت التطبيق على جهازك...', 'success');
+    }
+    deferredPrompt = null;
+    if (installAppBtn) installAppBtn.style.display = 'none';
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    // Prevent the default mini-infobar from appearing automatically
+    e.preventDefault();
+    deferredPrompt = e;
+
+    // Show the custom Install App button when prompt is available
+    if (installAppBtn) {
+      installAppBtn.style.display = 'inline-flex';
+    }
+    console.log('📱 [PWA] App is ready for installation on Android/Desktop');
+  });
+
+  // Install button click
+  if (installAppBtn) {
+    installAppBtn.addEventListener('click', triggerInstallPrompt);
+  }
+
+  // Download button click — always visible, same install flow
+  if (downloadAppBtn) {
+    downloadAppBtn.addEventListener('click', triggerInstallPrompt);
+  }
+
+  window.addEventListener('appinstalled', () => {
+    console.log('🎉 [PWA] Arabia Live TV application installed successfully!');
+    if (installAppBtn) installAppBtn.style.display = 'none';
+    showToast('🎉 تم تثبيت تطبيق Arabia Live TV على جهازك بنجاح!', 'success');
+  });
 });
 

@@ -31,7 +31,9 @@ backend_files = [
     "admin.js",
     "ads.txt",
     "robots.txt",
-    "sitemap.xml"
+    "sitemap.xml",
+    "sw.js",
+    "manifest.json"
 ]
 
 frontend_files = [
@@ -46,6 +48,9 @@ frontend_files = [
     "ads.txt",
     "robots.txt",
     "sitemap.xml"
+,
+    "sw.js",
+    "manifest.json"
 ]
 
 print(f"Connecting to Production FTP ({HOST})...")
@@ -129,6 +134,29 @@ if os.path.exists(assets_dir):
         print("  -> ✅ Assets and logos synced to /public_html/assets/logos")
     except Exception as e:
         print("Notice uploading assets:", e)
+
+
+# Upload PWA icons to /public_html/assets/icons
+icons_dir = os.path.join(repo_root, "assets", "icons")
+if os.path.exists(icons_dir):
+    try:
+        try:
+            ftp.mkd("/public_html/assets")
+        except Exception:
+            pass
+        try:
+            ftp.mkd("/public_html/assets/icons")
+        except Exception:
+            pass
+        ftp.cwd("/public_html/assets/icons")
+        for icon_file in os.listdir(icons_dir):
+            ipath = os.path.join(icons_dir, icon_file)
+            if os.path.isfile(ipath):
+                with open(ipath, "rb") as f:
+                    ftp.storbinary(f"STOR {icon_file}", f)
+        print("  -> ✅ PWA icons synced to /public_html/assets/icons")
+    except Exception as e:
+        print("Notice uploading PWA icons:", e)
 
 ftp.quit()
 print("\n🎉 Deployment completed. Waiting 5s for server reload...")
