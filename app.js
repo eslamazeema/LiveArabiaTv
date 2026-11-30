@@ -2608,8 +2608,44 @@ function showToast(message, type = 'info') {
   const downloadAppBtn = document.getElementById('downloadAppBtn');
   const pwaFabBtn = document.getElementById('pwaFabBtn');
 
-  // Show FAB on mobile (always visible on small screens)
+  // Detect if opened inside the Android APK WebView or an installed PWA
+  function isRunningInApp() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const source = params.get('source');
+      if (source === 'apk') {
+        sessionStorage.setItem('arabiatv_in_apk', '1');
+        return true;
+      }
+      if (sessionStorage.getItem('arabiatv_in_apk') === '1') {
+        return true;
+      }
+    } catch (_) {}
+
+    const isAndroidWebView = /\bwv\b/i.test(navigator.userAgent || '');
+    const isStandalonePwa =
+      (window.matchMedia && (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches
+      )) || window.navigator.standalone === true;
+
+    return isAndroidWebView || isStandalonePwa;
+  }
+
+  const runningInApp = isRunningInApp();
+
+  function hideAllDownloadButtons() {
+    if (installAppBtn) installAppBtn.style.display = 'none';
+    if (downloadAppBtn) downloadAppBtn.style.display = 'none';
+    if (pwaFabBtn) pwaFabBtn.style.display = 'none';
+  }
+
+  // Show FAB on mobile (only when NOT running inside the app)
   function showPwaFab() {
+    if (runningInApp) {
+      hideAllDownloadButtons();
+      return;
+    }
     if (pwaFabBtn && window.innerWidth <= 768) {
       pwaFabBtn.style.display = 'block';
     }
@@ -2620,9 +2656,13 @@ function showToast(message, type = 'info') {
     if (pwaFabBtn) pwaFabBtn.style.display = 'none';
   }
 
-  // Show FAB immediately on mobile
-  showPwaFab();
-  window.addEventListener('resize', showPwaFab);
+  if (runningInApp) {
+    hideAllDownloadButtons();
+  } else {
+    // Show FAB immediately on mobile
+    showPwaFab();
+    window.addEventListener('resize', showPwaFab);
+  }
 
   // Helper: trigger PWA install prompt
   async function triggerInstallPrompt() {
@@ -2641,6 +2681,7 @@ function showToast(message, type = 'info') {
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
+    if (runningInApp) return;
     // Prevent the default mini-infobar from appearing automatically
     e.preventDefault();
     deferredPrompt = e;
