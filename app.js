@@ -2606,6 +2606,23 @@ function showToast(message, type = 'info') {
   let deferredPrompt = null;
   const installAppBtn = document.getElementById('installAppBtn');
   const downloadAppBtn = document.getElementById('downloadAppBtn');
+  const pwaFabBtn = document.getElementById('pwaFabBtn');
+
+  // Show FAB on mobile (always visible on small screens)
+  function showPwaFab() {
+    if (pwaFabBtn && window.innerWidth <= 768) {
+      pwaFabBtn.style.display = 'block';
+    }
+  }
+
+  // Hide FAB after install
+  function hidePwaFab() {
+    if (pwaFabBtn) pwaFabBtn.style.display = 'none';
+  }
+
+  // Show FAB immediately on mobile
+  showPwaFab();
+  window.addEventListener('resize', showPwaFab);
 
   // Helper: trigger PWA install prompt
   async function triggerInstallPrompt() {
@@ -2648,7 +2665,11 @@ function showToast(message, type = 'info') {
   window.addEventListener('appinstalled', () => {
     console.log('🎉 [PWA] Arabia Live TV application installed successfully!');
     if (installAppBtn) installAppBtn.style.display = 'none';
+    hidePwaFab();
     showToast('🎉 تم تثبيت تطبيق Arabia Live TV على جهازك بنجاح!', 'success');
   });
+
+  // Expose globally for the FAB onclick
+  window.__triggerPWAInstall = triggerInstallPrompt;
 });
 
