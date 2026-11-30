@@ -33,7 +33,8 @@ backend_files = [
     "robots.txt",
     "sitemap.xml",
     "sw.js",
-    "manifest.json"
+    "manifest.json",
+    "arabia-live-tv.apk"
 ]
 
 frontend_files = [
@@ -50,7 +51,8 @@ frontend_files = [
     "sitemap.xml"
 ,
     "sw.js",
-    "manifest.json"
+    "manifest.json",
+    "arabia-live-tv.apk"
 ]
 
 print(f"Connecting to Production FTP ({HOST})...")
