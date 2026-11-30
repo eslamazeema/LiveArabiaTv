@@ -1,10 +1,10 @@
 /**
  * Arabia Live TV (arabialivetv.com) - Service Worker (PWA Core)
- * Version: 3.6
+ * Version: 3.7
  * Supports offline shell, fast caching, and real-time network-first dynamic streams
  */
 
-const CACHE_NAME = 'arabia-live-tv-v3.6';
+const CACHE_NAME = 'arabia-live-tv-v3.7';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -49,8 +49,12 @@ self.addEventListener('fetch', event => {
   // Skip non-GET requests
   if (req.method !== 'GET') return;
 
-  // Real-time API & Live Video Streams: Always fetch directly from server
+  // Real-time API, Live Video Streams, HTML shell & app.js: Network-First (never stale)
   if (
+    req.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/app.js') ||
     url.pathname.startsWith('/api/') ||
     url.pathname.includes('.m3u8') ||
     url.pathname.includes('.ts') ||
@@ -62,7 +66,15 @@ self.addEventListener('fetch', event => {
     url.hostname.includes('wurl.com')
   ) {
     event.respondWith(
-      fetch(req).catch(() => caches.match(req))
+      fetch(req).then(networkResponse => {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(req, responseToCache);
+          });
+        }
+        return networkResponse;
+      }).catch(() => caches.match(req))
     );
     return;
   }

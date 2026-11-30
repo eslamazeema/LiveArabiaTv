@@ -11,6 +11,33 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var src = params.get('source');
+        if (src === 'apk') {
+          sessionStorage.setItem('arabiatv_in_apk', '1');
+        }
+        var inApk = src === 'apk' || sessionStorage.getItem('arabiatv_in_apk') === '1';
+        var isWv = /\bwv\b/i.test(navigator.userAgent || '');
+        var isStandalone = (window.matchMedia && (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches
+        )) || window.navigator.standalone === true;
+        if (inApk || isWv || isStandalone) {
+          document.documentElement.classList.add('in-app-mode');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    html.in-app-mode #installAppBtn,
+    html.in-app-mode #downloadAppBtn,
+    html.in-app-mode #pwaFabBtn {
+      display: none !important;
+    }
+  </style>
   <!-- Android & Mobile App Native Meta Tags -->
   <meta name="theme-color" content="#06080e">
   <meta name="mobile-web-app-capable" content="yes">
@@ -786,7 +813,7 @@
   </style>
 
   <!-- Scripts V3 -->
-  <script src="./channels_data.js?v=3.8.4"></script>
-  <script src="./app.js?v=3.8.4"></script>
+  <script src="./channels_data.js?v=3.8.5"></script>
+  <script src="./app.js?v=3.8.5"></script>
 </body>
 </html>
