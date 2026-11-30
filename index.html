@@ -34,7 +34,9 @@
   <style>
     html.in-app-mode #installAppBtn,
     html.in-app-mode #downloadAppBtn,
-    html.in-app-mode #pwaFabBtn {
+    html.in-app-mode #pwaFabBtn,
+    html.in-app-mode #footerDownloadAppWrap,
+    html.in-app-mode #sideAppDrawer {
       display: none !important;
     }
   </style>
@@ -729,6 +731,27 @@
         <li><a href="#matchesCard">جدول المباريات</a></li>
       </ul>
 
+      <div id="footerDownloadAppWrap" style="margin: 14px 0 8px; display: flex; justify-content: center;">
+        <a href="/arabia-live-tv.apk" download="Arabia-Live-TV.apk" id="footerDownloadAppBtn" style="
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          background: linear-gradient(135deg, #f59e0b, #ef4444);
+          color: #fff;
+          text-decoration: none;
+          padding: 12px 26px;
+          border-radius: 50px;
+          font-weight: 800;
+          font-size: 0.95rem;
+          box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
+        ">
+          <i class="fa-brands fa-android" style="font-size: 1.2rem;"></i>
+          <span>حمّل تطبيق الأندرويد (APK) مجاناً</span>
+          <i class="fa-solid fa-download"></i>
+        </a>
+      </div>
+
       <div class="copyright">
         &copy; 2026 بث مباشر للقنوات الفضائية (arabialivetv.com) • جميع الحقوق محفوظة.
       </div>
@@ -810,7 +833,133 @@
       0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 6px 24px rgba(239,68,68,0.4); }
       50% { transform: translateX(-50%) scale(1.05); box-shadow: 0 10px 32px rgba(239,68,68,0.7); }
     }
+    #sideAppDrawer {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 9998;
+      display: flex;
+      align-items: center;
+      direction: rtl;
+    }
+    #sideAppToggleBtn {
+      background: linear-gradient(180deg, #f59e0b, #ef4444);
+      color: #fff;
+      border: none;
+      border-radius: 0 12px 12px 0;
+      padding: 14px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.78rem;
+      box-shadow: 4px 4px 18px rgba(239, 68, 68, 0.45);
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+    #sideAppCard {
+      width: 245px;
+      background: rgba(11, 15, 25, 0.97);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-left: none;
+      border-radius: 0 16px 16px 0;
+      padding: 16px 14px;
+      color: #fff;
+      box-shadow: 8px 10px 30px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+      display: none;
+      position: relative;
+      text-align: center;
+    }
+    #sideAppDrawer.open #sideAppCard {
+      display: block;
+      animation: sideSlideIn 0.25s ease-out;
+    }
+    @keyframes sideSlideIn {
+      from { opacity: 0; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
   </style>
+
+  <!-- ==================== SIDE COLLAPSIBLE APP POPUP DRAWER ==================== -->
+  <div id="sideAppDrawer" aria-label="نافذة تحميل التطبيق الجانبية">
+    <div id="sideAppCard">
+      <button type="button" id="sideAppCloseBtn" aria-label="إغلاق" style="
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        background: rgba(255,255,255,0.1);
+        color: #fff;
+        border: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 0.9rem;
+        line-height: 1;
+      ">&times;</button>
+      <div style="font-size: 1.9rem; color: #fbbf24; margin-bottom: 6px;">
+        <i class="fa-brands fa-android"></i>
+      </div>
+      <div style="font-weight: 800; font-size: 0.95rem; margin-bottom: 4px;">تطبيق Arabia Live TV</div>
+      <p style="font-size: 0.78rem; color: #94a3b8; margin: 0 0 12px; line-height: 1.45;">
+        شاهد القنوات والمباريات مباشر على هاتفك بدون إعلانات مزعجة.
+      </p>
+      <a href="/arabia-live-tv.apk" download="Arabia-Live-TV.apk" style="
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        background: linear-gradient(135deg, #f59e0b, #ef4444);
+        color: #fff;
+        text-decoration: none;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-weight: 800;
+        font-size: 0.85rem;
+      ">
+        <i class="fa-solid fa-download"></i>
+        <span>تحميل التطبيق APK</span>
+      </a>
+    </div>
+    <button type="button" id="sideAppToggleBtn" title="تحميل التطبيق">
+      <i class="fa-brands fa-android" style="font-size: 1rem;"></i>
+      <span>حمّل التطبيق</span>
+    </button>
+  </div>
+
+  <script>
+    (function () {
+      var drawer = document.getElementById('sideAppDrawer');
+      var toggleBtn = document.getElementById('sideAppToggleBtn');
+      var closeBtn = document.getElementById('sideAppCloseBtn');
+      if (!drawer || !toggleBtn || !closeBtn) return;
+
+      toggleBtn.addEventListener('click', function () {
+        drawer.classList.toggle('open');
+      });
+
+      closeBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        drawer.classList.remove('open');
+        try { sessionStorage.setItem('arabiatv_side_popup_closed', '1'); } catch (_) {}
+      });
+
+      setTimeout(function () {
+        try {
+          if (!document.documentElement.classList.contains('in-app-mode') &&
+              sessionStorage.getItem('arabiatv_side_popup_closed') !== '1') {
+            drawer.classList.add('open');
+          }
+        } catch (_) {}
+      }, 3500);
+    })();
+  </script>
 
   <!-- Scripts V3 -->
   <script src="./channels_data.js?v=3.8.5"></script>
