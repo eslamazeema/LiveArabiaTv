@@ -244,6 +244,13 @@ const TEAM_ALIASES = {
   'أسيك ميموزا': ['asec mimosas'],
   'كيتارا الأوغندي': ['kitara', 'kitara fc'],
 
+  // Turkish / Additional common Arabic variants
+  'جالاتاسراي': ['galatasaray'],
+  'جوزتيبه': ['goztepe'],
+  'تشايكور ريزه سبور': ['caykur rizespor', 'rizespor'],
+  'الاتحاد أهلي حلب': ['al ittihad aleppo', 'ahli aleppo'],
+  'النواعير': ['al nawair', 'nawair'],
+
   // National Teams Mapping
   'مصر': ["egypt"],
   'مصر | الأولمبي': ["egypt u23","egypt u-23","egypt olympic"],
@@ -387,14 +394,19 @@ const SUPPORTED_LEAGUES = [
   'ita.1',                // Italian Serie A
   'ger.1',                // German Bundesliga
   'fra.1',                // French Ligue 1
+  'por.1',                // Portuguese Primeira Liga
   'uefa.champions',       // UEFA Champions League
   'uefa.europa',          // UEFA Europa League
+  'uefa.europa.conf',     // UEFA Conference League
   'caf.champions',        // CAF Champions League
+  'caf.confed',           // CAF Confederation Cup
   'ksa.1',                // Saudi Pro League (دوري روشن السعودي)
   'afc.champions',        // AFC Champions League Elite (دوري أبطال آسيا للنخبة)
   'tur.1',                // Turkish Süper Lig (الدوري التركي الممتاز)
   'bra.1',                // Brazilian Serie A (الدوري البرازيلي)
   'ger.dfb_pokal',        // German Cup (كأس ألمانيا - DFB-Pokal)
+  'egy.1',                // Egyptian Premier League
+  'mar.1',                // Moroccan Botola Pro
   'fifa.friendly',        // International Friendlies (مباريات ودية دولية)
   'uefa.nations',         // UEFA Nations League (دوري الأمم الأوروبية)
   'caf.nations_qual',     // Africa Cup of Nations Qualifiers (تصفيات كأس الأمم الإفريقية)
@@ -404,6 +416,15 @@ const SUPPORTED_LEAGUES = [
   'fifa.worldq.caf',      // World Cup Qualifiers - Africa
   'fifa.worldq.uefa'      // World Cup Qualifiers - Europe
 ];
+
+function getRiyadhDateStr(offsetDays = 0) {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(d);
+  } catch (_) {
+    return d.toISOString().split('T')[0];
+  }
+}
 
 function normalizeStr(s) {
   if (!s) return '';
@@ -417,21 +438,62 @@ function normalizeStr(s) {
     .trim();
 }
 
+const TEAM_QUALIFIERS = ['السعودي', 'المصري', 'السوداني', 'السكندري', 'حلب', 'الكويتي', 'تحت 17', 'تحت 20', 'تحت 23', 'الاولمبي', 'u17', 'u20', 'u23', 'olympic'];
+
+function hasQualifierMismatch(normA, normB) {
+  return TEAM_QUALIFIERS.some(q => {
+    const qn = normalizeStr(q);
+    return normA.includes(qn) !== normB.includes(qn);
+  });
+}
+
 function teamMatches(arabicName, englishName) {
   if (!arabicName || !englishName) return false;
   const aNorm = normalizeStr(arabicName);
   const eNorm = normalizeStr(englishName);
+  if (!aNorm || !eNorm) return false;
 
-  // Direct include check
-  if (eNorm.includes(aNorm) || aNorm.includes(eNorm)) return true;
+  // 1. Direct exact or safe inclusion check
+  if (aNorm === eNorm) return true;
+  if (Math.min(aNorm.length, eNorm.length) >= 4 && (eNorm.includes(aNorm) || aNorm.includes(eNorm))) {
+    if (!hasQualifierMismatch(aNorm, eNorm)) return true;
+  }
 
-  // Check alias table
+  // 2. Canonical catalog check across all clubs and national teams
+  try {
+    if (clubsCatalog && typeof clubsCatalog.resolveTeam === 'function') {
+      const resA = clubsCatalog.resolveTeam(arabicName);
+      const resB = clubsCatalog.resolveTeam(englishName);
+      if (resA && resB && resA.name && resB.name) {
+        const raNorm = normalizeStr(resA.name);
+        const rbNorm = normalizeStr(resB.name);
+        if (raNorm && rbNorm && raNorm === rbNorm) {
+          return true;
+        }
+      }
+    }
+  } catch (_) {}
+
+  // 3. Check TEAM_ALIASES — prioritize exact key match first
   for (const [ar, aliases] of Object.entries(TEAM_ALIASES)) {
     const arNorm = normalizeStr(ar);
-    if (aNorm === arNorm || aNorm.includes(arNorm) || arNorm.includes(aNorm)) {
+    if (aNorm === arNorm || eNorm === arNorm) {
+      const otherNorm = (aNorm === arNorm) ? eNorm : aNorm;
       for (const al of aliases) {
         const alNorm = normalizeStr(al);
-        if (eNorm.includes(alNorm) || alNorm.includes(eNorm)) {
+        if (otherNorm === alNorm || (alNorm.length >= 4 && (otherNorm.includes(alNorm) || alNorm.includes(otherNorm)))) {
+          return true;
+        }
+      }
+    }
+  }
+
+  for (const [ar, aliases] of Object.entries(TEAM_ALIASES)) {
+    const arNorm = normalizeStr(ar);
+    if (arNorm.length >= 5 && !hasQualifierMismatch(aNorm, arNorm) && (aNorm.includes(arNorm) || arNorm.includes(aNorm))) {
+      for (const al of aliases) {
+        const alNorm = normalizeStr(al);
+        if (alNorm.length >= 4 && !hasQualifierMismatch(eNorm, alNorm) && (eNorm.includes(alNorm) || alNorm.includes(eNorm))) {
           return true;
         }
       }
@@ -443,7 +505,7 @@ function teamMatches(arabicName, englishName) {
 
 function fetchJson(url) {
   return new Promise((resolve, reject) => {
-    https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' }, timeout: 12000 }, (res) => {
+    const req = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' }, timeout: 9000 }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => {
@@ -453,29 +515,80 @@ function fetchJson(url) {
           reject(e);
         }
       });
-    }).on('error', reject).on('timeout', () => reject(new Error('Timeout')));
+    });
+    req.on('error', reject);
+    req.on('timeout', () => {
+      req.destroy(new Error('Timeout'));
+    });
+  });
+}
+
+function fetchHtml(url) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+      },
+      timeout: 10000
+    }, (res) => {
+      let body = '';
+      res.on('data', chunk => body += chunk);
+      res.on('end', () => resolve(body));
+    });
+    req.on('error', reject);
+    req.on('timeout', () => {
+      req.destroy(new Error('Timeout'));
+    });
   });
 }
 
 /**
- * Fetch all events across supported leagues from ESPN
+ * Fetch all events across supported leagues from ESPN (today + yesterday in Riyadh TZ, in parallel batches)
  */
 async function fetchAllLiveEvents() {
   const allEvents = [];
+  const seenIds = new Set();
+  const todayYmd = getRiyadhDateStr(0).replace(/-/g, '');
+  const yesterdayYmd = getRiyadhDateStr(-1).replace(/-/g, '');
+  const urls = [];
+
   for (const lg of SUPPORTED_LEAGUES) {
-    try {
-      const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard`;
-      const data = await fetchJson(url);
-      const events = data.events || [];
-      events.forEach(ev => {
-        ev._leagueCode = lg;
-      });
-      allEvents.push(...events);
-    } catch (err) {
-      // League fetch error or timeout, continue with others
+    urls.push({ lg, url: `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${todayYmd}` });
+    urls.push({ lg, url: `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${yesterdayYmd}` });
+  }
+
+  const BATCH_SIZE = 10;
+  for (let i = 0; i < urls.length; i += BATCH_SIZE) {
+    const batch = urls.slice(i, i + BATCH_SIZE);
+    const settled = await Promise.allSettled(
+      batch.map(async (item) => {
+        const data = await fetchJson(item.url);
+        return { lg: item.lg, events: data.events || [] };
+      })
+    );
+    for (const res of settled) {
+      if (res.status === 'fulfilled' && res.value && Array.isArray(res.value.events)) {
+        for (const ev of res.value.events) {
+          const dedupKey = ev.id ? `${res.value.lg}:${ev.id}` : `${res.value.lg}:${ev.name}:${ev.date}`;
+          if (!seenIds.has(dedupKey)) {
+            seenIds.add(dedupKey);
+            ev._leagueCode = res.value.lg;
+            allEvents.push(ev);
+          }
+        }
+      }
     }
   }
   return allEvents;
+}
+
+function extractEspnScore(comp) {
+  if (!comp || comp.score === undefined || comp.score === null || comp.score === '') return '0';
+  if (typeof comp.score === 'object') {
+    const val = comp.score.displayValue ?? comp.score.value ?? '0';
+    return String(val).trim() || '0';
+  }
+  return String(comp.score).trim() || '0';
 }
 
 /**
@@ -557,21 +670,120 @@ function parseCairoTimeToDate(isoStr) {
   }
 }
 
+function stripHtmlTags(str) {
+  return String(str || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function parseFilgoalScore(rawHtml) {
+  const cleaned = stripHtmlTags(rawHtml).replace(/\([^)]*\)/g, ' ').trim();
+  const m = cleaned.match(/\d+/);
+  return m ? m[0] : null;
+}
+
+function parseFilgoalStatus(statusClass, statusText, homeScore, awayScore) {
+  const cls = String(statusClass || '').toLowerCase();
+  const txt = String(statusText || '').trim();
+  if (cls.includes('over') || txt.includes('انتهت')) return 'ended';
+  if (txt.includes('تأجلت') || txt.includes('ملغاة') || txt.includes('ألغيت')) return 'postponed';
+  if (
+    cls.includes('live') ||
+    txt.includes('مباشر') ||
+    txt.includes('الشوط') ||
+    txt.includes('استراحة') ||
+    txt.includes('بين الشوطين') ||
+    txt.includes('إضافي') ||
+    txt.includes('ترجيح') ||
+    txt.includes('دقيقة') ||
+    txt.includes('جارية')
+  ) {
+    return 'live';
+  }
+  if (txt.includes('لم تبدأ')) return 'upcoming';
+  if (homeScore !== null && awayScore !== null) return 'live';
+  return 'upcoming';
+}
+
+function parseFilgoalCardsFromHtml(html, fallbackDateIso) {
+  const results = [];
+  if (!html) return results;
+
+  const blocks = html.split('<div class="mc-block">');
+  for (let bIdx = 1; bIdx < blocks.length; bIdx++) {
+    const block = blocks[bIdx];
+    const leagueMatch = block.match(/<h6[^>]*>[\s\S]*?<span>([\s\S]*?)<\/span>/i);
+    const leagueTitle = leagueMatch ? stripHtmlTags(leagueMatch[1]) : '';
+
+    const cards = block.split('<div class="cin_cntnr">');
+    for (let cIdx = 1; cIdx < cards.length; cIdx++) {
+      const card = cards[cIdx];
+      const fMatch = card.match(/<div class="f">[\s\S]*?<strong>([\s\S]*?)<\/strong>[\s\S]*?<b>([\s\S]*?)<\/b>/i);
+      const sMatch = card.match(/<div class="s">[\s\S]*?<strong>([\s\S]*?)<\/strong>[\s\S]*?<b>([\s\S]*?)<\/b>/i);
+      if (!fMatch || !sMatch) continue;
+
+      const homeTeam = stripHtmlTags(fMatch[1]);
+      const awayTeam = stripHtmlTags(sMatch[1]);
+      if (!homeTeam || !awayTeam) continue;
+
+      const homeScore = parseFilgoalScore(fMatch[2]);
+      const awayScore = parseFilgoalScore(sMatch[2]);
+      const stMatch = card.match(/<span class="status([^"]*)">([\s\S]*?)<\/span>/i);
+      const statusClass = stMatch ? stMatch[1] : '';
+      const statusText = stMatch ? stripHtmlTags(stMatch[2]) : '';
+      const state = parseFilgoalStatus(statusClass, statusText, homeScore, awayScore);
+
+      let kickoffMs = null;
+      let dateIso = fallbackDateIso || getRiyadhDateStr(0);
+      const dtMatch = card.match(/(\d{2})-(\d{2})-(\d{4})\s*-\s*(\d{1,2}):(\d{2})/);
+      if (dtMatch) {
+        const cairoIso = `${dtMatch[3]}-${dtMatch[2]}-${dtMatch[1]}T${dtMatch[4].padStart(2, '0')}:${dtMatch[5]}:00`;
+        const dObj = parseCairoTimeToDate(cairoIso);
+        if (dObj && !isNaN(dObj.getTime())) {
+          kickoffMs = dObj.getTime();
+          try {
+            dateIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(dObj);
+          } catch (_) {}
+        }
+      }
+
+      results.push({
+        leagueTitle,
+        homeTeam,
+        awayTeam,
+        homeScore: homeScore !== null ? homeScore : '0',
+        awayScore: awayScore !== null ? awayScore : '0',
+        hasNumericScore: homeScore !== null && awayScore !== null,
+        state,
+        statusText,
+        kickoffMs,
+        dateIso
+      });
+    }
+  }
+  return results;
+}
+
+async function fetchFilgoalAllMatchResults() {
+  const todayIso = getRiyadhDateStr(0);
+  const yesterdayIso = getRiyadhDateStr(-1);
+  const [todayRes, yestRes] = await Promise.allSettled([
+    fetchHtml('https://www.filgoal.com/matches'),
+    fetchHtml(`https://www.filgoal.com/matches?date=${yesterdayIso}`)
+  ]);
+
+  const cards = [];
+  if (todayRes.status === 'fulfilled') {
+    cards.push(...parseFilgoalCardsFromHtml(todayRes.value, todayIso));
+  }
+  if (yestRes.status === 'fulfilled') {
+    cards.push(...parseFilgoalCardsFromHtml(yestRes.value, yesterdayIso));
+  }
+  return cards;
+}
+
 async function fetchFilgoalTodayMatches() {
   const matches = [];
   try {
-    const html = await new Promise((resolve, reject) => {
-      https.get('https://www.filgoal.com/matches', {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-        },
-        timeout: 10000
-      }, res => {
-        let body = '';
-        res.on('data', chunk => body += chunk);
-        res.on('end', () => resolve(body));
-      }).on('error', reject);
-    });
+    const html = await fetchHtml('https://www.filgoal.com/matches');
 
     const scriptRegex = /<script type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
     let match;
@@ -594,12 +806,43 @@ async function fetchFilgoalTodayMatches() {
   return matches;
 }
 
+function isDateClose(kickoffA, kickoffB) {
+  if (!kickoffA || !kickoffB) return true;
+  return Math.abs(kickoffA - kickoffB) <= 36 * 3600 * 1000;
+}
+
+function findMatchingEspnEvent(match, events, kickoffMs) {
+  return events.find(ev => {
+    const comps = ev.competitions && ev.competitions[0] && ev.competitions[0].competitors;
+    if (!comps || comps.length < 2) return false;
+
+    const evMs = ev.date ? new Date(ev.date).getTime() : null;
+    if (!isDateClose(kickoffMs, evMs)) return false;
+
+    const c0Names = [comps[0].team.displayName, comps[0].team.shortDisplayName, comps[0].team.name].filter(Boolean);
+    const c1Names = [comps[1].team.displayName, comps[1].team.shortDisplayName, comps[1].team.name].filter(Boolean);
+
+    const direct = c0Names.some(n => teamMatches(match.homeTeam, n)) && c1Names.some(n => teamMatches(match.awayTeam, n));
+    const swapped = c1Names.some(n => teamMatches(match.homeTeam, n)) && c0Names.some(n => teamMatches(match.awayTeam, n));
+    return direct || swapped;
+  });
+}
+
+function findMatchingFilgoalCard(match, fgCards, kickoffMs) {
+  return fgCards.find(fg => {
+    if (!isDateClose(kickoffMs, fg.kickoffMs)) return false;
+    const direct = teamMatches(match.homeTeam, fg.homeTeam) && teamMatches(match.awayTeam, fg.awayTeam);
+    const swapped = teamMatches(match.homeTeam, fg.awayTeam) && teamMatches(match.awayTeam, fg.homeTeam);
+    return direct || swapped;
+  });
+}
+
 /**
  * Synchronize live scores with local / production SQLite database
  * Runs automatically every 2 minutes:
- *  - Matches live scores from ESPN
+ *  - Matches live scores from BOTH ESPN (today + yesterday) and FilGoal (today + yesterday)
  *  - Automatically changes status from (upcoming / قريباً) to (live / مباشر الان) when kickoff time arrives
- *  - Automatically changes status from (live / مباشر الان) to (ended / انتهت) after match ends (>= 120 mins)
+ *  - Automatically updates scores continuously during live play and recovers missed final scores after match end
  *  - Triggers WhatsApp notifications upon live score updates
  * 
  * @param {Object} db - Database module
@@ -613,86 +856,126 @@ async function syncLiveScores(db, notifyGoalFn = null) {
 
   const currentMatches = db.getAllMatches();
   if (!currentMatches || currentMatches.length === 0) {
-    return { success: true, updated: 0, message: 'لا توجد مباريات مدرجة في قاعدة البيانات' };
+    return { success: true, updated: 0, updatedCount: 0, message: 'لا توجد مباريات مدرجة في قاعدة البيانات' };
   }
 
-  const events = await fetchAllLiveEvents();
+  const [espnEvents, fgCards] = await Promise.all([
+    fetchAllLiveEvents().catch(() => []),
+    fetchFilgoalAllMatchResults().catch(() => [])
+  ]);
+
   let updatedCount = 0;
   const updates = [];
   const now = Date.now();
 
   for (const match of currentMatches) {
-    // 1. Try to find matching ESPN event
-    const matchedEvent = events.find(ev => {
-      const comps = ev.competitions && ev.competitions[0] && ev.competitions[0].competitors;
-      if (!comps || comps.length < 2) return false;
-      const c1Name = comps[0].team.displayName || comps[0].team.name || '';
-      const c2Name = comps[1].team.displayName || comps[1].team.name || '';
-
-      const match1 = (teamMatches(match.homeTeam, c1Name) && teamMatches(match.awayTeam, c2Name)) ||
-                     (teamMatches(match.homeTeam, c2Name) && teamMatches(match.awayTeam, c1Name));
-      return match1;
-    });
-
-    let newStatus = match.status;
-    let newScore = match.score;
     const kickoffMs = getMatchKickoffMs(match);
     const elapsedMinutes = kickoffMs ? (now - kickoffMs) / 60000 : null;
 
+    const matchedEvent = findMatchingEspnEvent(match, espnEvents, kickoffMs);
+    const matchedFg = findMatchingFilgoalCard(match, fgCards, kickoffMs);
+
+    let newStatus = match.status;
+    let newScore = match.score;
+
+    // Resolve ESPN status & score if available
+    let espnState = null;
+    let espnScoreStr = null;
     if (matchedEvent) {
       const comps = matchedEvent.competitions[0].competitors;
       const st = matchedEvent.status && matchedEvent.status.type ? matchedEvent.status.type : {};
-      const state = st.state; // 'pre', 'in', 'post'
+      espnState = st.state; // 'pre', 'in', 'post'
 
-      // Identify which competitor corresponds to home team
+      const c0Names = [comps[0].team.displayName, comps[0].team.shortDisplayName, comps[0].team.name].filter(Boolean);
+      const c1Names = [comps[1].team.displayName, comps[1].team.shortDisplayName, comps[1].team.name].filter(Boolean);
+
       let homeComp = comps[0];
       let awayComp = comps[1];
-
-      if (teamMatches(match.awayTeam, homeComp.team.displayName || homeComp.team.name)) {
+      if (!(c0Names.some(n => teamMatches(match.homeTeam, n)) && c1Names.some(n => teamMatches(match.awayTeam, n))) &&
+          (c1Names.some(n => teamMatches(match.homeTeam, n)) && c0Names.some(n => teamMatches(match.awayTeam, n)))) {
         homeComp = comps[1];
         awayComp = comps[0];
       }
 
-      const homeScore = homeComp && homeComp.score !== undefined ? String(homeComp.score) : '0';
-      const awayScore = awayComp && awayComp.score !== undefined ? String(awayComp.score) : '0';
+      espnScoreStr = `${extractEspnScore(homeComp)} - ${extractEspnScore(awayComp)}`;
+    }
 
-      if (state === 'in') {
+    // Resolve FilGoal status & score if available
+    let fgState = null;
+    let fgScoreStr = null;
+    if (matchedFg) {
+      fgState = matchedFg.state; // 'upcoming', 'live', 'ended', 'postponed'
+      const swapped = !(teamMatches(match.homeTeam, matchedFg.homeTeam) && teamMatches(match.awayTeam, matchedFg.awayTeam)) &&
+                      (teamMatches(match.homeTeam, matchedFg.awayTeam) && teamMatches(match.awayTeam, matchedFg.homeTeam));
+      const hSc = swapped ? matchedFg.awayScore : matchedFg.homeScore;
+      const aSc = swapped ? matchedFg.homeScore : matchedFg.awayScore;
+      fgScoreStr = `${hSc} - ${aSc}`;
+    }
+
+    // Prioritize live/ended feed data (prefer whichever source is actively 'in'/'live' or 'post'/'ended' with real score)
+    if (espnState === 'in' || fgState === 'live') {
+      newStatus = 'live';
+      if (espnState === 'in' && espnScoreStr) {
+        newScore = espnScoreStr;
+      } else if (fgState === 'live' && fgScoreStr) {
+        newScore = fgScoreStr;
+      }
+      // If ESPN says live 0 - 0 while FilGoal already has goals (or vice versa), prefer non-zero score
+      if (newScore === '0 - 0' && fgState === 'live' && fgScoreStr && fgScoreStr !== '0 - 0') {
+        newScore = fgScoreStr;
+      } else if (newScore === '0 - 0' && espnState === 'in' && espnScoreStr && espnScoreStr !== '0 - 0') {
+        newScore = espnScoreStr;
+      }
+    } else if (espnState === 'post' || fgState === 'ended') {
+      newStatus = 'ended';
+      if (espnState === 'post' && espnScoreStr) {
+        newScore = espnScoreStr;
+      } else if (fgState === 'ended' && fgScoreStr) {
+        newScore = fgScoreStr;
+      }
+      if (newScore === '0 - 0' && fgState === 'ended' && fgScoreStr && fgScoreStr !== '0 - 0') {
+        newScore = fgScoreStr;
+      } else if (newScore === '0 - 0' && espnState === 'post' && espnScoreStr && espnScoreStr !== '0 - 0') {
+        newScore = espnScoreStr;
+      }
+    } else if (fgState === 'postponed') {
+      newStatus = 'upcoming';
+      if (!newScore || newScore !== 'vs') {
+        newScore = 'vs';
+      }
+    } else if (espnState === 'pre' || fgState === 'upcoming') {
+      if (elapsedMinutes !== null && elapsedMinutes >= 0 && elapsedMinutes < 140) {
         newStatus = 'live';
-        newScore = `${homeScore} - ${awayScore}`;
-      } else if (state === 'post') {
+        if (!newScore || newScore === 'vs') {
+          newScore = '0 - 0';
+        }
+      } else if (elapsedMinutes !== null && elapsedMinutes >= 140) {
         newStatus = 'ended';
-        newScore = `${homeScore} - ${awayScore}`;
-      } else if (state === 'pre') {
-        // If kickoff time has arrived (0 <= elapsed < 120 mins)
-        if (elapsedMinutes !== null && elapsedMinutes >= 0 && elapsedMinutes < 120) {
-          newStatus = 'live';
-          if (!newScore || newScore === 'vs') {
-            newScore = '0 - 0';
-          }
-        } else if (elapsedMinutes !== null && elapsedMinutes >= 120) {
-          newStatus = 'ended';
-        } else {
-          newStatus = 'upcoming';
-          if (!newScore || newScore !== 'vs') {
-            newScore = 'vs';
-          }
+        if (!newScore || newScore === 'vs') {
+          newScore = '0 - 0';
+        }
+      } else {
+        newStatus = 'upcoming';
+        if (!newScore || newScore !== 'vs') {
+          newScore = 'vs';
         }
       }
     } else {
-      // 2. Not found in ESPN (e.g. Egyptian Premier League, Gulf Champions League, or custom match)
-      // Perform automated time-based transition:
-      // (upcoming -> live with 0 - 0 at kickoff, live -> ended after 120 mins)
+      // Not found in ESPN or FilGoal: automated time-based transition with safe 140-min window
       if (elapsedMinutes !== null) {
-        if (elapsedMinutes >= 0 && elapsedMinutes < 120) {
+        if (elapsedMinutes >= 0 && elapsedMinutes < 140) {
           if (match.status === 'upcoming') {
             newStatus = 'live';
             if (!newScore || newScore === 'vs') {
               newScore = '0 - 0';
             }
           }
-        } else if (elapsedMinutes >= 120) {
-          if (match.status === 'live') {
+        } else if (elapsedMinutes >= 140) {
+          if (match.status === 'live' || match.status === 'upcoming') {
             newStatus = 'ended';
+            if (!newScore || newScore === 'vs') {
+              newScore = '0 - 0';
+            }
           }
         }
       }
@@ -733,7 +1016,9 @@ async function syncLiveScores(db, notifyGoalFn = null) {
   return {
     success: true,
     totalMatches: currentMatches.length,
-    eventsQueried: events.length,
+    eventsQueried: espnEvents.length + fgCards.length,
+    espnEventsCount: espnEvents.length,
+    filgoalCardsCount: fgCards.length,
     updatedCount,
     updates
   };
@@ -942,11 +1227,13 @@ async function fetchAndAddTodayFixtures(db) {
   }
 
   const currentMatches = db.getAllMatches();
-  const espnEvents = await fetchAllLiveEvents();
-  const filgoalEvents = await fetchFilgoalTodayMatches();
+  const [espnEvents, filgoalEvents, fgCards] = await Promise.all([
+    fetchAllLiveEvents().catch(() => []),
+    fetchFilgoalTodayMatches().catch(() => []),
+    fetchFilgoalAllMatchResults().catch(() => [])
+  ]);
   const now = Date.now();
-  const today = new Date();
-  const todayIso = today.toISOString().split('T')[0];
+  const todayIso = getRiyadhDateStr(0);
 
   const addedMatches = [];
   let existingCount = 0;
@@ -956,11 +1243,7 @@ async function fetchAndAddTodayFixtures(db) {
     const comps = ev.competitions && ev.competitions[0] && ev.competitions[0].competitors;
     if (!comps || comps.length < 2) continue;
 
-    const evDateStr = ev.date ? String(ev.date).slice(0, 10) : '';
     const st = ev.status && ev.status.type ? ev.status.type.state : '';
-    const isTodayEvent = evDateStr === todayIso || st === 'in';
-
-    if (!isTodayEvent) continue;
 
     const rawHome = comps[0].team.displayName || comps[0].team.name || 'الفريق الأول';
     const rawAway = comps[1].team.displayName || comps[1].team.name || 'الفريق الثاني';
@@ -1004,6 +1287,9 @@ async function fetchAndAddTodayFixtures(db) {
       }
     } catch (_) {}
 
+    const isTodayEvent = matchDateIso === todayIso || st === 'in';
+    if (!isTodayEvent) continue;
+
     // Deduplication check against DB & added matches
     const alreadyExists = currentMatches.some(m => isMatchDuplicate(m, rawHome, rawAway, homeArabic, awayArabic, matchDateIso)) ||
                           addedMatches.some(a => isMatchDuplicate(a, rawHome, rawAway, homeArabic, awayArabic, matchDateIso));
@@ -1016,17 +1302,17 @@ async function fetchAndAddTodayFixtures(db) {
     const lgCode = ev._leagueCode || 'eng.1';
     const lgMeta = LEAGUE_META[lgCode] || { name: 'مباراة دولية', flag: '⚽', channel: 'قناة رياضية' };
 
-    const homeScore = comps[0].score !== undefined ? String(comps[0].score) : '0';
-    const awayScore = comps[1].score !== undefined ? String(comps[1].score) : '0';
+    const homeScore = extractEspnScore(comps[0]);
+    const awayScore = extractEspnScore(comps[1]);
 
     let initialStatus = 'upcoming';
     let initialScore = 'vs';
     const elapsed = kickoffMs ? (now - kickoffMs) / 60000 : null;
 
-    if (st === 'in' || (elapsed !== null && elapsed >= 0 && elapsed < 120)) {
+    if (st === 'in' || (elapsed !== null && elapsed >= 0 && elapsed < 140 && st !== 'post')) {
       initialStatus = 'live';
       initialScore = (st === 'in' ? `${homeScore} - ${awayScore}` : '0 - 0');
-    } else if (st === 'post' || (elapsed !== null && elapsed >= 120)) {
+    } else if (st === 'post' || (elapsed !== null && elapsed >= 140)) {
       initialStatus = 'ended';
       initialScore = `${homeScore} - ${awayScore}`;
     }
@@ -1106,6 +1392,11 @@ async function fetchAndAddTodayFixtures(db) {
       }
     } catch (_) {}
 
+    // Match against parsed FilGoal HTML card for live/ended score & status
+    const matchedCard = findMatchingFilgoalCard({ homeTeam: homeArabic, awayTeam: awayArabic }, fgCards, kickoffMs);
+    const isTodayOrLive = matchDateIso === todayIso || (matchedCard && matchedCard.state === 'live');
+    if (!isTodayOrLive) continue;
+
     // Deduplication check against DB & added matches
     const alreadyExists = currentMatches.some(m => isMatchDuplicate(m, rawHome, rawAway, homeArabic, awayArabic, matchDateIso)) ||
                           addedMatches.some(a => isMatchDuplicate(a, rawHome, rawAway, homeArabic, awayArabic, matchDateIso));
@@ -1119,10 +1410,19 @@ async function fetchAndAddTodayFixtures(db) {
     let initialScore = 'vs';
     const elapsed = kickoffMs ? (now - kickoffMs) / 60000 : null;
 
-    if (elapsed !== null && elapsed >= 0 && elapsed < 120) {
+    if (matchedCard && matchedCard.state === 'live') {
+      initialStatus = 'live';
+      initialScore = `${matchedCard.homeScore} - ${matchedCard.awayScore}`;
+    } else if (matchedCard && matchedCard.state === 'ended') {
+      initialStatus = 'ended';
+      initialScore = `${matchedCard.homeScore} - ${matchedCard.awayScore}`;
+    } else if (matchedCard && matchedCard.state === 'postponed') {
+      initialStatus = 'upcoming';
+      initialScore = 'vs';
+    } else if (elapsed !== null && elapsed >= 0 && elapsed < 140) {
       initialStatus = 'live';
       initialScore = '0 - 0';
-    } else if (elapsed !== null && elapsed >= 120) {
+    } else if (elapsed !== null && elapsed >= 140) {
       initialStatus = 'ended';
       initialScore = '0 - 0';
     }
@@ -1167,6 +1467,8 @@ module.exports = {
   syncLiveScores,
   fetchAllLiveEvents,
   fetchFilgoalTodayMatches,
+  fetchFilgoalAllMatchResults,
+  parseFilgoalCardsFromHtml,
   fetchAndAddTodayFixtures,
   findArabicTeamName,
   teamMatches,

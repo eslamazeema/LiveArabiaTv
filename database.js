@@ -2483,11 +2483,11 @@ function cleanupPreviousDaysMatches() {
           }
         }
       }
-      // 2. Delete matches strictly older than 7 days (keep previous matches for 'مباريات سابقة' tab)
+      // 2. Delete non-live matches strictly older than 7 days (never delete live matches until they finish)
       const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
       const purgeThresholdIso = sevenDaysAgo.toISOString().split('T')[0];
-      const info = db.prepare("DELETE FROM matches WHERE date_iso IS NOT NULL AND date_iso != '' AND date_iso < ?").run(purgeThresholdIso);
+      const info = db.prepare("DELETE FROM matches WHERE status != 'live' AND date_iso IS NOT NULL AND date_iso != '' AND date_iso < ?").run(purgeThresholdIso);
       return info.changes;
     } catch (err) {
       console.error('cleanupPreviousDaysMatches error:', err.message);
@@ -2501,6 +2501,7 @@ function cleanupPreviousDaysMatches() {
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     const purgeThresholdIso = sevenDaysAgo.toISOString().split('T')[0];
     data.matches = data.matches.filter(m => {
+      if (m.status === 'live') return true;
       const iso = m.dateIso || m.date_iso || computeMatchDateIso(m.date, m.dateIso || m.date_iso, m.createdAt || m.created_at);
       if (iso && iso < purgeThresholdIso) return false;
       return true;

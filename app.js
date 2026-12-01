@@ -1239,10 +1239,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       const mDateObj = getMatchDateObject(m);
       const matchMs = mDateObj.getTime();
       const elapsedMin = (nowMs - matchMs) / 60000;
-      if (m.status === 'upcoming' && elapsedMin >= 0 && elapsedMin < 120) {
+      if (m.status === 'live') {
+        // Keep live matches visible as live until server sync confirms they ended (safety cap: 180 mins)
+        return (elapsedMin >= 180) ? 'ended' : 'live';
+      }
+      if (m.status === 'upcoming' && elapsedMin >= 0 && elapsedMin < 140) {
         return 'live';
       }
-      if (m.status === 'live' && elapsedMin >= 120) {
+      if (m.status === 'upcoming' && elapsedMin >= 140) {
         return 'ended';
       }
       return m.status || 'upcoming';
