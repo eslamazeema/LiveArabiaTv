@@ -35,7 +35,8 @@ backend_files = [
     "sw.js",
     "manifest.json",
     "arabia-live-tv.apk",
-    "arabia-live-tv.mobileconfig"
+    "arabia-live-tv.mobileconfig",
+    "channels_backup_v5.5.json"
 ]
 
 frontend_files = [
@@ -49,12 +50,10 @@ frontend_files = [
     "live_score_service.js",
     "ads.txt",
     "robots.txt",
-    "sitemap.xml"
-,
+    "sitemap.xml",
     "sw.js",
     "manifest.json",
-    "arabia-live-tv.apk",
-    "arabia-live-tv.mobileconfig"
+    "arabia-live-tv.apk"
 ]
 
 print(f"Connecting to Production FTP ({HOST})...")
