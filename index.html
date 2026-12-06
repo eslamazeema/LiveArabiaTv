@@ -16,10 +16,10 @@
       try {
         var params = new URLSearchParams(window.location.search);
         var src = params.get('source');
-        if (src === 'apk') {
+        if (src === 'apk' || src === 'ios_app') {
           sessionStorage.setItem('arabiatv_in_apk', '1');
         }
-        var inApk = src === 'apk' || sessionStorage.getItem('arabiatv_in_apk') === '1';
+        var inApk = src === 'apk' || src === 'ios_app' || sessionStorage.getItem('arabiatv_in_apk') === '1';
         var isWv = /\bwv\b/i.test(navigator.userAgent || '');
         var isStandalone = (window.matchMedia && (
           window.matchMedia('(display-mode: standalone)').matches ||
@@ -36,7 +36,8 @@
     html.in-app-mode #downloadAppBtn,
     html.in-app-mode #pwaFabBtn,
     html.in-app-mode #footerDownloadAppWrap,
-    html.in-app-mode #sideAppDrawer {
+    html.in-app-mode #sideAppDrawer,
+    html.in-app-mode #iosInstallModal {
       display: none !important;
     }
   </style>
@@ -45,11 +46,13 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Arabia TV">
   <meta name="format-detection" content="telephone=no">
   <!-- PWA Web App Manifest & App Icons -->
   <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
   <link rel="icon" type="image/svg+xml" href="/assets/icons/icon-192.svg">
-  <link rel="apple-touch-icon" href="/assets/icons/icon-192.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
   <title>بث مباشر للقنوات الفضائية | البث المباشر ودليل المباريات والأخبار الرياضية</title>
   <meta name="description" content="منصة بث مباشر للقنوات الفضائية الفاخرة للبث المباشر للقنوات العربية والرياضية، مشاهدة المباريات اليومية بث مباشر، والأخبار الرياضية العاجلة لحظة بلحظة.">
   <meta name="keywords" content="بث مباشر للقنوات الفضائية, بث مباشر للمباريات, مشاهدة المباريات مباشر, أخبار الرياضة, جدول المباريات اليومية, قنوات عربية">
@@ -216,7 +219,7 @@
           </div>
 
           <!-- Mobile-Optimized HTML5 Video Player for HLS .m3u8 Streams -->
-          <video id="mainVideo" controls playsinline webkit-playsinline style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:#000;"></video>
+          <video id="mainVideo" controls playsinline webkit-playsinline x-webkit-airplay="allow" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:#000;"></video>
           <!-- Iframe Player for Embed Streams (Sandboxed against popups & ad redirects) -->
           <iframe id="mainIframe" src="" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" referrerpolicy="origin" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>
         </div>
@@ -531,7 +534,7 @@
 
       <!-- Direct HTML5 HLS Video Player & Sandboxed Frame -->
       <div class="modal-player-wrapper">
-        <video id="modalVideo" controls playsinline webkit-playsinline style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:#000;"></video>
+        <video id="modalVideo" controls playsinline webkit-playsinline x-webkit-airplay="allow" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:#000;"></video>
         <iframe id="modalPlayerFrame" src="" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" referrerpolicy="no-referrer" allowfullscreen allow="autoplay; encrypted-media"></iframe>
       </div>
 
@@ -731,8 +734,8 @@
         <li><a href="#matchesCard">جدول المباريات</a></li>
       </ul>
 
-      <div id="footerDownloadAppWrap" style="margin: 14px 0 8px; display: flex; justify-content: center;">
-        <a href="/arabia-live-tv.apk" download="Arabia-Live-TV.apk" id="footerDownloadAppBtn" style="
+      <div id="footerDownloadAppWrap" style="margin: 14px 0 8px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+        <a href="/arabia-live-tv.apk" download="Arabia-Live-TV.apk" id="footerDownloadAppBtn" onclick="return window.__handleAppDownload ? window.__handleAppDownload(event) : true" style="
           display: inline-flex;
           align-items: center;
           gap: 10px;
@@ -746,8 +749,8 @@
           box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
           transition: transform 0.2s ease, box-shadow 0.2s ease;
         ">
-          <i class="fa-brands fa-android" style="font-size: 1.2rem;"></i>
-          <span>حمّل تطبيق الأندرويد (APK) مجاناً</span>
+          <i class="fa-brands fa-android" id="footerAppIcon" style="font-size: 1.2rem;"></i>
+          <span id="footerAppLabel">حمّل التطبيق (Android &amp; iPhone)</span>
           <i class="fa-solid fa-download"></i>
         </a>
       </div>
@@ -902,14 +905,15 @@
         font-size: 0.9rem;
         line-height: 1;
       ">&times;</button>
-      <div style="font-size: 1.9rem; color: #fbbf24; margin-bottom: 6px;">
+      <div style="font-size: 1.9rem; color: #fbbf24; margin-bottom: 6px;" id="sideAppCardIcons">
         <i class="fa-brands fa-android"></i>
+        <i class="fa-brands fa-apple" style="margin-right: 6px;"></i>
       </div>
       <div style="font-weight: 800; font-size: 0.95rem; margin-bottom: 4px;">تطبيق Arabia Live TV</div>
-      <p style="font-size: 0.78rem; color: #94a3b8; margin: 0 0 12px; line-height: 1.45;">
-        شاهد القنوات والمباريات مباشر على هاتفك بدون إعلانات مزعجة.
+      <p id="sideAppCardDesc" style="font-size: 0.78rem; color: #94a3b8; margin: 0 0 12px; line-height: 1.45;">
+        شاهد القنوات والمباريات مباشر على الأندرويد والآيفون بدون إعلانات مزعجة.
       </p>
-      <a href="/arabia-live-tv.apk" download="Arabia-Live-TV.apk" style="
+      <a href="/arabia-live-tv.apk" download="Arabia-Live-TV.apk" id="sideAppDownloadBtn" onclick="return window.__handleAppDownload ? window.__handleAppDownload(event) : true" style="
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -924,17 +928,184 @@
         font-size: 0.85rem;
       ">
         <i class="fa-solid fa-download"></i>
-        <span>تحميل التطبيق APK</span>
+        <span id="sideAppDownloadLabel">تحميل التطبيق (Android / iOS)</span>
       </a>
     </div>
     <button type="button" id="sideAppToggleBtn" title="تحميل التطبيق">
-      <i class="fa-brands fa-android" style="font-size: 1rem;"></i>
+      <i class="fa-solid fa-mobile-screen-button" style="font-size: 1rem;"></i>
       <span>حمّل التطبيق</span>
     </button>
   </div>
 
+  <!-- ==================== iOS (iPhone & iPad) INSTALL MODAL ==================== -->
+  <div id="iosInstallModal" style="
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    background: rgba(2, 4, 10, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    direction: rtl;
+  ">
+    <div style="
+      width: 100%;
+      max-width: 420px;
+      background: #0d1322;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 20px;
+      padding: 22px 20px;
+      color: #fff;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      text-align: right;
+    ">
+      <button type="button" id="iosInstallCloseBtn" aria-label="إغلاق" style="
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: rgba(255,255,255,0.1);
+        color: #fff;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 1.15rem;
+        cursor: pointer;
+      ">&times;</button>
+
+      <div style="text-align: center; margin-bottom: 14px;">
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(56,189,248,0.2)); border: 1px solid rgba(245,158,11,0.4); margin-bottom: 10px;">
+          <i class="fa-brands fa-apple" style="font-size: 1.9rem; color: #fbbf24;"></i>
+        </div>
+        <h3 style="margin: 0; font-size: 1.08rem; font-weight: 800;">تثبيت التطبيق على الآيفون والآيباد</h3>
+        <p style="margin: 6px 0 0; font-size: 0.82rem; color: #94a3b8;">يعمل التطبيق على iOS كتطبيق مستقل بملء الشاشة</p>
+      </div>
+
+      <div id="iosNonSafariWarning" style="display: none; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.82rem; line-height: 1.5;">
+        <div style="font-weight: 800; color: #fca5a5; margin-bottom: 6px;">
+          <i class="fa-solid fa-triangle-exclamation"></i> افتح الرابط في متصفح Safari أولاً
+        </div>
+        <div>أبل تتيح تثبيت التطبيق على الشاشة الرئيسية من خلال متصفح <strong>Safari</strong> فقط.</div>
+        <button type="button" id="iosCopyUrlBtn" style="
+          margin-top: 8px;
+          background: rgba(255,255,255,0.12);
+          color: #fff;
+          border: 1px solid rgba(255,255,255,0.25);
+          border-radius: 8px;
+          padding: 6px 12px;
+          font-family: 'Cairo', sans-serif;
+          font-weight: 700;
+          font-size: 0.8rem;
+          cursor: pointer;
+        "><i class="fa-regular fa-copy"></i> نسخ رابط الموقع لفتحه في Safari</button>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.86rem; line-height: 1.7;">
+        <div style="margin-bottom: 8px;">
+          <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#f59e0b; color:#000; font-weight:800; font-size:0.78rem; margin-left:6px;">1</span>
+          اضغط على أيقونة <strong>المشاركة <i class="fa-solid fa-arrow-up-from-bracket" style="color:#38bdf8;"></i></strong> في شريط متصفح Safari بالأسفل.
+        </div>
+        <div>
+          <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#f59e0b; color:#000; font-weight:800; font-size:0.78rem; margin-left:6px;">2</span>
+          مرّر للأسفل واختر <strong>"إضافة إلى الشاشة الرئيسية"</strong> <i class="fa-regular fa-square-plus" style="color:#fbbf24;"></i> ثم اضغط <strong>"إضافة"</strong>.
+        </div>
+      </div>
+
+      <a href="/arabia-live-tv.mobileconfig" style="
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        background: linear-gradient(135deg, #2563eb, #0ea5e9);
+        color: #fff;
+        text-decoration: none;
+        padding: 11px 16px;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 0.88rem;
+        margin-bottom: 6px;
+      ">
+        <i class="fa-solid fa-download"></i>
+        <span>أو تحميل ملف تثبيت الآيفون المباشر (iOS)</span>
+      </a>
+      <div style="text-align: center; font-size: 0.74rem; color: #94a3b8;">
+        بعد تنزيل الملف: الإعدادات ← تم تنزيل ملف التعريف ← تثبيت
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
+      var ua = navigator.userAgent || '';
+      var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(ua);
+      var isSafariOnIOS = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|WhatsApp|TikTok/i.test(ua);
+
+      var modal = document.getElementById('iosInstallModal');
+      var closeModalBtn = document.getElementById('iosInstallCloseBtn');
+      var nonSafariWarn = document.getElementById('iosNonSafariWarning');
+      var copyUrlBtn = document.getElementById('iosCopyUrlBtn');
+
+      window.openIosInstallModal = function () {
+        if (!modal) return;
+        if (nonSafariWarn) {
+          nonSafariWarn.style.display = (isIOS && !isSafariOnIOS) ? 'block' : 'none';
+        }
+        modal.style.display = 'flex';
+      };
+
+      if (closeModalBtn && modal) {
+        closeModalBtn.addEventListener('click', function () {
+          modal.style.display = 'none';
+        });
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) modal.style.display = 'none';
+        });
+      }
+
+      if (copyUrlBtn) {
+        copyUrlBtn.addEventListener('click', function () {
+          var url = window.location.origin + '/';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () {
+              copyUrlBtn.innerHTML = '<i class="fa-solid fa-check"></i> تم نسخ الرابط! الصقه في Safari';
+            }).catch(function () {});
+          }
+        });
+      }
+
+      window.__handleAppDownload = function (e) {
+        if (isIOS) {
+          if (e) e.preventDefault();
+          window.openIosInstallModal();
+          return false;
+        }
+        return true;
+      };
+
+      // Update labels for iOS or Android cleanly
+      var footerLabel = document.getElementById('footerAppLabel');
+      var footerIcon = document.getElementById('footerAppIcon');
+      var sideLabel = document.getElementById('sideAppDownloadLabel');
+      var sideBtn = document.getElementById('sideAppDownloadBtn');
+      var footerBtn = document.getElementById('footerDownloadAppBtn');
+
+      if (isIOS) {
+        if (footerLabel) footerLabel.textContent = 'تثبيت التطبيق على الآيفون (iPhone)';
+        if (footerIcon) footerIcon.className = 'fa-brands fa-apple';
+        if (sideLabel) sideLabel.textContent = 'تثبيت على الآيفون (iOS)';
+        if (footerBtn) footerBtn.removeAttribute('download');
+        if (sideBtn) sideBtn.removeAttribute('download');
+      } else if (isAndroid) {
+        if (footerLabel) footerLabel.textContent = 'حمّل تطبيق الأندرويد (APK) مجاناً';
+        if (sideLabel) sideLabel.textContent = 'تحميل التطبيق APK';
+      }
+
       var drawer = document.getElementById('sideAppDrawer');
       var toggleBtn = document.getElementById('sideAppToggleBtn');
       var closeBtn = document.getElementById('sideAppCloseBtn');
@@ -961,8 +1132,8 @@
     })();
   </script>
 
-  <!-- Scripts V4.4 -->
-  <script src="./channels_data.js?v=4.4"></script>
-  <script src="./app.js?v=4.4"></script>
+  <!-- Scripts V5.5 -->
+  <script src="./channels_data.js?v=5.5"></script>
+  <script src="./app.js?v=5.5"></script>
 </body>
 </html>

@@ -359,6 +359,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (mainVideo.canPlayType('application/vnd.apple.mpegurl')) {
         mainVideo.src = streamUrl;
+        mainVideo.load();
         mainVideo.play().catch(() => {
           if (mobilePlayOverlay) mobilePlayOverlay.style.display = 'flex';
         });
@@ -1515,6 +1516,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       modalVideo.style.display = 'block';
       if (modalVideo.canPlayType('application/vnd.apple.mpegurl')) {
         modalVideo.src = url;
+        modalVideo.load();
         modalVideo.play().catch(() => {});
       } else if (window.Hls && Hls.isSupported()) {
         matchHls = new Hls({ enableWorker: true, lowLatencyMode: true });
@@ -1993,7 +1995,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       radioHlsInstance = null;
     }
 
-    if (stream.includes('.m3u8') && typeof Hls !== 'undefined' && Hls.isSupported()) {
+    if (stream.includes('.m3u8') && audioEl.canPlayType && audioEl.canPlayType('application/vnd.apple.mpegurl')) {
+      audioEl.src = stream;
+      audioEl.load();
+      audioEl.play().catch(e => console.log('Native HLS audio play error:', e));
+    } else if (stream.includes('.m3u8') && typeof Hls !== 'undefined' && Hls.isSupported()) {
       radioHlsInstance = new Hls({ enableWorker: true });
       radioHlsInstance.loadSource(stream);
       radioHlsInstance.attachMedia(audioEl);
@@ -2612,12 +2618,12 @@ function showToast(message, type = 'info') {
   const downloadAppBtn = document.getElementById('downloadAppBtn');
   const pwaFabBtn = document.getElementById('pwaFabBtn');
 
-  // Detect if opened inside the Android APK WebView or an installed PWA
+  // Detect if opened inside the Android APK WebView, iOS WebClip, or an installed PWA
   function isRunningInApp() {
     try {
       const params = new URLSearchParams(window.location.search);
       const source = params.get('source');
-      if (source === 'apk') {
+      if (source === 'apk' || source === 'ios_app') {
         sessionStorage.setItem('arabiatv_in_apk', '1');
         return true;
       }
@@ -2637,6 +2643,8 @@ function showToast(message, type = 'info') {
   }
 
   const runningInApp = isRunningInApp();
+  const isIOSDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroidDevice = /Android/i.test(navigator.userAgent || '');
 
   function hideAllDownloadButtons() {
     if (installAppBtn) installAppBtn.style.display = 'none';
@@ -2668,9 +2676,28 @@ function showToast(message, type = 'info') {
     window.addEventListener('resize', showPwaFab);
   }
 
-  // Helper: trigger PWA install prompt
+  // Helper: trigger OS-appropriate app install or download (Android APK/PWA + iPhone iOS)
   async function triggerInstallPrompt() {
+    if (isIOSDevice) {
+      if (typeof window.openIosInstallModal === 'function') {
+        window.openIosInstallModal();
+      } else {
+        showToast('📱 لتثبيت التطبيق على الآيفون: افتح قائمة المشاركة في Safari واختر "إضافة إلى الشاشة الرئيسية"', 'info');
+      }
+      return;
+    }
+
     if (!deferredPrompt) {
+      if (isAndroidDevice) {
+        const a = document.createElement('a');
+        a.href = '/arabia-live-tv.apk';
+        a.download = 'Arabia-Live-TV.apk';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('⬇️ بدأ تحميل تطبيق الأندرويد (Arabia-Live-TV.apk)...', 'success');
+        return;
+      }
       showToast('📱 لتثبيت التطبيق: افتح قائمة المتصفح واختر "إضافة إلى الشاشة الرئيسية"', 'info');
       return;
     }

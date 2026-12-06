@@ -1,16 +1,19 @@
 /**
  * Arabia Live TV (arabialivetv.com) - Service Worker (PWA Core)
- * Version: 4.4
+ * Version: 5.5
  * Supports offline shell, fast caching, and real-time network-first dynamic streams
  */
 
-const CACHE_NAME = 'arabia-live-tv-v4.4';
+const CACHE_NAME = 'arabia-live-tv-v5.5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/style.css',
   '/app.js',
   '/manifest.json',
+  '/assets/icons/apple-touch-icon.png',
+  '/assets/icons/icon-192.png',
+  '/assets/icons/icon-512.png',
   '/assets/icons/icon-192.svg',
   '/assets/icons/icon-512.svg'
 ];

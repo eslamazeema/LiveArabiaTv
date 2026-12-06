@@ -335,6 +335,16 @@ app.get('/ads.txt', (req, res) => {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.sendFile(path.join(__dirname, 'ads.txt'));
 });
+app.get('/arabia-live-tv.mobileconfig', (req, res) => {
+  res.setHeader('Content-Type', 'application/x-apple-aspen-config; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="Arabia-Live-TV.mobileconfig"');
+  res.sendFile(path.join(__dirname, 'arabia-live-tv.mobileconfig'));
+});
+app.get('/arabia-live-tv.apk', (req, res) => {
+  res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+  res.setHeader('Content-Disposition', 'attachment; filename="Arabia-Live-TV.apk"');
+  res.sendFile(path.join(__dirname, 'arabia-live-tv.apk'));
+});
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 app.get('/admin.html', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 
