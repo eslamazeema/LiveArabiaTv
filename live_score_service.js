@@ -828,6 +828,12 @@ function findMatchingEspnEvent(match, events, kickoffMs) {
   });
 }
 
+function toArabicTeamName(rawName, preferredArabic) {
+  const candidate = (preferredArabic && !/[a-zA-Z]/.test(preferredArabic)) ? preferredArabic : rawName;
+  const resolved = clubsCatalog.resolveTeam(candidate || rawName || '');
+  return resolved.name || candidate || rawName || '';
+}
+
 function findMatchingFilgoalCard(match, fgCards, kickoffMs) {
   return fgCards.find(fg => {
     if (!isDateClose(kickoffMs, fg.kickoffMs)) return false;
@@ -874,6 +880,27 @@ async function syncLiveScores(db, notifyGoalFn = null) {
 
     const matchedEvent = findMatchingEspnEvent(match, espnEvents, kickoffMs);
     const matchedFg = findMatchingFilgoalCard(match, fgCards, kickoffMs);
+
+    // Ensure match team names are always stored in Arabic (never touches channels or radios)
+    if (typeof db.updateMatch === 'function' && (/[a-zA-Z]/.test(match.homeTeam || '') || /[a-zA-Z]/.test(match.awayTeam || ''))) {
+      let fgHome = null;
+      let fgAway = null;
+      if (matchedFg) {
+        const swappedFg = !(teamMatches(match.homeTeam, matchedFg.homeTeam) && teamMatches(match.awayTeam, matchedFg.awayTeam)) &&
+                          (teamMatches(match.homeTeam, matchedFg.awayTeam) && teamMatches(match.awayTeam, matchedFg.homeTeam));
+        fgHome = swappedFg ? matchedFg.awayTeam : matchedFg.homeTeam;
+        fgAway = swappedFg ? matchedFg.homeTeam : matchedFg.awayTeam;
+      }
+      const arHome = /[a-zA-Z]/.test(match.homeTeam || '') ? toArabicTeamName(match.homeTeam, fgHome) : match.homeTeam;
+      const arAway = /[a-zA-Z]/.test(match.awayTeam || '') ? toArabicTeamName(match.awayTeam, fgAway) : match.awayTeam;
+      if (arHome !== match.homeTeam || arAway !== match.awayTeam) {
+        try {
+          db.updateMatch(match.id, { homeTeam: arHome, awayTeam: arAway });
+          match.homeTeam = arHome;
+          match.awayTeam = arAway;
+        } catch (_) {}
+      }
+    }
 
     let newStatus = match.status;
     let newScore = match.score;
@@ -1250,14 +1277,6 @@ async function fetchAndAddTodayFixtures(db) {
     const rawHomeLogo = comps[0].team.logo || '';
     const rawAwayLogo = comps[1].team.logo || '';
 
-    const resolvedHome = clubsCatalog.resolveTeam(rawHome, rawHomeLogo);
-    const resolvedAway = clubsCatalog.resolveTeam(rawAway, rawAwayLogo);
-
-    const homeArabic = resolvedHome.name;
-    const homeLogoUrl = resolvedHome.logo;
-    const awayArabic = resolvedAway.name;
-    const awayLogoUrl = resolvedAway.logo;
-
     let matchTimeStr = '20:00';
     let matchUtcIso = '';
     let matchDateIso = todayIso;
@@ -1286,6 +1305,24 @@ async function fetchAndAddTodayFixtures(db) {
         }
       }
     } catch (_) {}
+
+    const matchedFg = findMatchingFilgoalCard({ homeTeam: rawHome, awayTeam: rawAway }, fgCards, kickoffMs);
+    let fgHomeName = null;
+    let fgAwayName = null;
+    if (matchedFg) {
+      const swappedFg = !(teamMatches(rawHome, matchedFg.homeTeam) && teamMatches(rawAway, matchedFg.awayTeam)) &&
+                        (teamMatches(rawHome, matchedFg.awayTeam) && teamMatches(rawAway, matchedFg.homeTeam));
+      fgHomeName = swappedFg ? matchedFg.awayTeam : matchedFg.homeTeam;
+      fgAwayName = swappedFg ? matchedFg.homeTeam : matchedFg.awayTeam;
+    }
+
+    const resolvedHome = clubsCatalog.resolveTeam(rawHome, rawHomeLogo);
+    const resolvedAway = clubsCatalog.resolveTeam(rawAway, rawAwayLogo);
+
+    const homeArabic = !/[a-zA-Z]/.test(resolvedHome.name || '') ? resolvedHome.name : toArabicTeamName(rawHome, fgHomeName);
+    const homeLogoUrl = resolvedHome.logo;
+    const awayArabic = !/[a-zA-Z]/.test(resolvedAway.name || '') ? resolvedAway.name : toArabicTeamName(rawAway, fgAwayName);
+    const awayLogoUrl = resolvedAway.logo;
 
     const isTodayEvent = matchDateIso === todayIso || st === 'in';
     if (!isTodayEvent) continue;

@@ -1675,6 +1675,351 @@ const CLUBS = {
     aliases: ["cook islands"],
     logo: "https://a.espncdn.com/i/teamlogos/countries/500/cok.png"
   },
+  // English Championship & Additional EPL/Cup Clubs
+  "كوفنتري سيتي": {
+    aliases: ["coventry city", "coventry", "coventry city fc", "coventry سيتي"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/388.png"
+  },
+  "شيفيلد يونايتد": {
+    aliases: ["sheffield united", "sheffield utd"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/398.png"
+  },
+  "شيفيلد وينزداي": {
+    aliases: ["sheffield wednesday"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/399.png"
+  },
+  "ميدلزبره": {
+    aliases: ["middlesbrough", "middlesbrough fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/369.png"
+  },
+  "نورويتش سيتي": {
+    aliases: ["norwich city", "norwich"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/381.png"
+  },
+  "واتفورد": {
+    aliases: ["watford", "watford fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/395.png"
+  },
+  "ميلوول": {
+    aliases: ["millwall", "millwall fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/391.png"
+  },
+  "ستوك سيتي": {
+    aliases: ["stoke city", "stoke"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/336.png"
+  },
+  "سوانزي سيتي": {
+    aliases: ["swansea city", "swansea"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/318.png"
+  },
+  "هال سيتي": {
+    aliases: ["hull city", "hull"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/306.png"
+  },
+  "بريستول سيتي": {
+    aliases: ["bristol city", "bristol"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/333.png"
+  },
+  "بلاكبيرن روفرز": {
+    aliases: ["blackburn rovers", "blackburn"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/365.png"
+  },
+  "كوينز بارك رينجرز": {
+    aliases: ["queens park rangers", "qpr"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/334.png"
+  },
+  "ديربي كاونتي": {
+    aliases: ["derby county", "derby"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/374.png"
+  },
+  "بريستون نورث إند": {
+    aliases: ["preston north end", "preston"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/394.png"
+  },
+  "كارديف سيتي": {
+    aliases: ["cardiff city", "cardiff"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/347.png"
+  },
+  "بورتسموث": {
+    aliases: ["portsmouth", "portsmouth fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/385.png"
+  },
+  "أكسفورد يونايتد": {
+    aliases: ["oxford united", "oxford"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/383.png"
+  },
+  "ريكسهام": {
+    aliases: ["wrexham", "wrexham afc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/352.png"
+  },
+  "برمنغهام سيتي": {
+    aliases: ["birmingham city", "birmingham"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/392.png"
+  },
+  "تشارلتون أثلتيك": {
+    aliases: ["charlton athletic", "charlton"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/372.png"
+  },
+  "وست بروميتش ألبيون": {
+    aliases: ["west bromwich albion", "west brom"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/383.png"
+  },
+  // Portuguese Primeira Liga
+  "بنفيكا": {
+    aliases: ["benfica", "sl benfica"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/1929.png"
+  },
+  "بورتو": {
+    aliases: ["fc porto", "porto"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/437.png"
+  },
+  "سبورتينغ لشبونة": {
+    aliases: ["sporting cp", "sporting lisbon", "sporting"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/2250.png"
+  },
+  "سبورتينغ براغا": {
+    aliases: ["sc braga", "sporting braga", "braga"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/2994.png"
+  },
+  "كاسا بيا": {
+    aliases: ["casa pia", "casa pia ac"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/21581.png"
+  },
+  "فيتوريا غيماريش": {
+    aliases: ["vitoria guimaraes", "vitoria sc", "vitória guimarães", "guimaraes"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/5369.png"
+  },
+  "فاماليكاو": {
+    aliases: ["famalicao", "famalicão", "fc famalicao"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/12691.png"
+  },
+  "جيل فيسنتي": {
+    aliases: ["gil vicente", "gil vicente fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/3699.png"
+  },
+  "إستوريل": {
+    aliases: ["estoril", "estoril praia", "gd estoril praia"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/12690.png"
+  },
+  "أروكا": {
+    aliases: ["arouca", "fc arouca"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/15784.png"
+  },
+  "موريرينسي": {
+    aliases: ["moreirense", "moreirense fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/3696.png"
+  },
+  "ريو آفي": {
+    aliases: ["rio ave", "rio ave fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/3822.png"
+  },
+  "سانتا كلارا": {
+    aliases: ["santa clara", "cd santa clara"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/12692.png"
+  },
+  "ناسيونال ماديرا": {
+    aliases: ["nacional", "cd nacional"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/3464.png"
+  },
+  "إستريلا أمادورا": {
+    aliases: ["estrela amadora", "estrela da amadora", "estrela"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/21825.png"
+  },
+  "تونديلا": {
+    aliases: ["tondela", "cd tondela"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/16255.png"
+  },
+  "ألفيركا": {
+    aliases: ["alverca", "fc alverca"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/22192.png"
+  },
+  // AFC Champions League & Asian Clubs
+  "كاشيوا ريسول": {
+    aliases: ["kashiwa reysol", "kashiwa"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4933.png"
+  },
+  "فيسيل كوبي": {
+    aliases: ["vissel kobe", "kobe"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4935.png"
+  },
+  "كيوتو سانغا": {
+    aliases: ["kyoto sanga", "kyoto sanga fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4939.png"
+  },
+  "يوكوهاما إف مارينوس": {
+    aliases: ["yokohama f. marinos", "yokohama marinos", "yokohama f marinos"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4944.png"
+  },
+  "كاواساكي فرونتالي": {
+    aliases: ["kawasaki frontale", "kawasaki"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4934.png"
+  },
+  "سانفريتشي هيروشيما": {
+    aliases: ["sanfrecce hiroshima", "hiroshima"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4942.png"
+  },
+  "ماتشيدا زيلفيا": {
+    aliases: ["machida zelvia", "fc machida zelvia"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/19685.png"
+  },
+  "أوراوا ريد دايموندز": {
+    aliases: ["urawa red diamonds", "urawa reds", "urawa"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4943.png"
+  },
+  "شنغهاي بورت": {
+    aliases: ["shanghai port fc", "shanghai port", "shanghai sipg"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/18653.png"
+  },
+  "شنغهاي شينهوا": {
+    aliases: ["shanghai shenhua", "shenhua"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4927.png"
+  },
+  "بكين غوان": {
+    aliases: ["beijing guoan", "beijing sinobo guoan"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4922.png"
+  },
+  "شاندونغ تايشان": {
+    aliases: ["shandong taishan", "shandong luneng"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4926.png"
+  },
+  "بوهانغ ستيلرز": {
+    aliases: ["pohang steelers", "pohang"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4961.png"
+  },
+  "أولسان هيونداي": {
+    aliases: ["ulsan hd", "ulsan hyundai", "ulsan"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4965.png"
+  },
+  "غوانغجو": {
+    aliases: ["gwangju fc", "gwangju"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/16178.png"
+  },
+  "دايجون هانا سيتيزن": {
+    aliases: ["daejeon hana citizen fc", "daejeon hana citizen", "daejeon citizen"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4955.png"
+  },
+  "جيونبوك هيونداي": {
+    aliases: ["jeonbuk hyundai motors", "jeonbuk motors", "jeonbuk"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4958.png"
+  },
+  "بوريرام يونايتد": {
+    aliases: ["buriram united", "buriram"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/11919.png"
+  },
+  "راتشابوري": {
+    aliases: ["ratchaburi fc", "ratchaburi"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/18647.png"
+  },
+  "كونغ آن هانوي": {
+    aliases: ["cong an ha noi", "cong an hanoi", "cahn"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/22199.png"
+  },
+  "جوهور دار التعظيم": {
+    aliases: ["johor darul ta'zim", "johor darul tazim", "jdt"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/17513.png"
+  },
+  "السد": {
+    aliases: ["al sadd", "al-sadd", "al sadd sc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/2315.png"
+  },
+  "الريان": {
+    aliases: ["al rayyan", "al-rayyan"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/2314.png"
+  },
+  "الغرافة": {
+    aliases: ["al gharafa", "al-gharafa"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/2313.png"
+  },
+  "الدحيل": {
+    aliases: ["al duhail", "al-duhail"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/13068.png"
+  },
+  "العين": {
+    aliases: ["al ain", "al-ain", "al ain fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/2311.png"
+  },
+  "الوصل": {
+    aliases: ["al wasl", "al-wasl"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/7290.png"
+  },
+  "شباب الأهلي": {
+    aliases: ["shabab al ahli", "shabab al-ahli", "shabab al ahli dubai"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/19707.png"
+  },
+  "الشارقة": {
+    aliases: ["sharjah", "sharjah fc", "al sharjah"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/7289.png"
+  },
+  "برسبوليس": {
+    aliases: ["persepolis", "persepolis fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/2318.png"
+  },
+  "استقلال طهران": {
+    aliases: ["esteghlal", "esteghlal fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/2317.png"
+  },
+  "تراكتور": {
+    aliases: ["tractor", "tractor fc", "tractor sazi"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/13881.png"
+  },
+  "باختاكور": {
+    aliases: ["pakhtakor", "pakhtakor tashkent"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/2319.png"
+  },
+  "الشرطة العراقي": {
+    aliases: ["al shorta", "al-shorta"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/18650.png"
+  },
+  // CAF & African Clubs
+  "الجمارك": {
+    aliases: ["douanes", "as douanes"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/13669.png"
+  },
+  "أورلاندو بايرتس": {
+    aliases: ["orlando pirates"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/2593.png"
+  },
+  "ستيلينبوش": {
+    aliases: ["stellenbosch", "stellenbosch fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/20270.png"
+  },
+  "بترو أتلتيكو": {
+    aliases: ["petro de luanda", "petro atletico"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/11912.png"
+  },
+  // Additional European Clubs
+  "إلتشي": {
+    aliases: ["elche", "elche cf"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/3751.png"
+  },
+  "ريال أوفييدو": {
+    aliases: ["real oviedo", "oviedo"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/99.png"
+  },
+  "كريمونيسي": {
+    aliases: ["cremonese", "us cremonese"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/4050.png"
+  },
+  "ساسولو": {
+    aliases: ["sassuolo", "us sassuolo"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/3997.png"
+  },
+  "بيسا": {
+    aliases: ["pisa", "pisa sc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/3956.png"
+  },
+  "باريس إف سي": {
+    aliases: ["paris fc"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/6851.png"
+  },
+  "لوريان": {
+    aliases: ["lorient", "fc lorient"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/273.png"
+  },
+  "ميتز": {
+    aliases: ["metz", "fc metz"],
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/177.png"
+  },
 };
 
 function normalizeText(s) {
@@ -1737,12 +2082,13 @@ function resolveTeam(rawName, rawLogo) {
     }
   }
 
-  // 2b. Partial match fallback for longer phrases
+  // 2b. Partial match fallback for longer phrases (word-boundary safe)
   for (const [arName, meta] of Object.entries(CLUBS)) {
     for (const alias of (meta.aliases || [])) {
       const aliasNorm = normalizeText(alias);
-      if (aliasNorm.length > 3) {
-        if (norm.includes(aliasNorm) || aliasNorm.includes(norm)) {
+      if (aliasNorm.length > 4) {
+        const rx = new RegExp(`(?:^|\\s)${aliasNorm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\s|$)`);
+        if (rx.test(norm)) {
           return {
             name: arName,
             logo: (rawLogo && rawLogo.startsWith("http")) ? rawLogo : (meta.logo || rawLogo || "")
@@ -1752,40 +2098,107 @@ function resolveTeam(rawName, rawLogo) {
     }
   }
 
-  // 3. Fallback: If rawName contains Arabic letters, keep it clean
+  // 3. Fallback: Only return directly if purely Arabic (no Latin letters left)
   const hasArabic = /[\u0600-\u06FF]/.test(trimmed);
-  if (hasArabic) {
+  const hasLatin = /[a-zA-Z]/.test(trimmed);
+  if (hasArabic && !hasLatin) {
     return {
       name: trimmed,
       logo: rawLogo || ""
     };
   }
 
-  // 4. Fallback for untranslated English: translate words and clean up prefixes
+  // 4. Fallback for untranslated English: translate words + phonetic Arabic transliteration
   const WORD_MAP = {
-    'fc': 'إف سي', 'sc': 'سبورتينغ', 'united': 'يونايتد', 'city': 'سيتي',
-    'real': 'ريال', 'atletico': 'أتلتيكو', 'athletic': 'أتلتيك', 'sporting': 'سبورتينغ',
-    'inter': 'إنتر', 'dynamo': 'دينامو', 'borussia': 'بوروسيا', 'bayer': 'باير',
-    'bayern': 'بايرن', 'red bull': 'ريد بول', 'rb': 'آر بي', 'union': 'يونيون',
-    'olympic': 'أولمبيك', 'olympique': 'أولمبيك', 'racing': 'راسينغ', 'saint': 'سانت',
-    'deportivo': 'ديبورتيفو', 'lokomotiv': 'لوكوموتيف', 'sparta': 'سبارتا', 'slavia': 'سلافيا'
+    'fc': 'إف سي', 'afc': 'إيه إف سي', 'sc': 'إس سي', 'ac': 'إيه سي', 'cf': 'سي إف',
+    'cd': 'سي دي', 'ud': 'يو دي', 'rc': 'آر سي', 'as': 'إيه إس', 'us': 'يو إس',
+    'ogc': 'أو جي سي', 'vfb': 'في إف بي', 'vfl': 'في إف إل', 'tsg': 'تي إس جي',
+    'sv': 'إس في', 'fk': 'إف كيه', 'sk': 'إس كيه', 'bk': 'بي كيه', 'ik': 'آي كيه',
+    'united': 'يونايتد', 'city': 'سيتي', 'town': 'تاون', 'rovers': 'روفرز',
+    'wanderers': 'واندررز', 'albion': 'ألبيون', 'hotspur': 'هوتسبير', 'forest': 'فورست',
+    'palace': 'بالاس', 'county': 'كاونتي', 'villa': 'فيلا', 'park': 'بارك',
+    'rangers': 'رينجرز', 'athletic': 'أثلتيك', 'atletico': 'أتلتيكو', 'real': 'ريال',
+    'sporting': 'سبورتينغ', 'inter': 'إنتر', 'dynamo': 'دينامو', 'borussia': 'بوروسيا',
+    'bayer': 'باير', 'bayern': 'بايرن', 'red': 'ريد', 'bull': 'بول', 'rb': 'آر بي',
+    'union': 'يونيون', 'olympic': 'أولمبيك', 'olympique': 'أولمبيك', 'racing': 'راسينغ',
+    'saint': 'سانت', 'st': 'سانت', 'deportivo': 'ديبورتيفو', 'lokomotiv': 'لوكوموتيف',
+    'sparta': 'سبارتا', 'slavia': 'سلافيا', 'port': 'بورت', 'steelers': 'ستيلرز',
+    'citizen': 'سيتيزن', 'mariners': 'مارينرز', 'diamonds': 'دايموندز', 'club': 'نادي',
+    'north': 'نورث', 'south': 'ساوث', 'east': 'إيست', 'west': 'ويست',
+    'new': 'نيو', 'royal': 'رويال', 'national': 'ناسيونال', 'central': 'سنترال',
+    'coast': 'كوست', 'star': 'ستار', 'stars': 'ستارز', 'boys': 'بويز'
   };
+
+  function transliterateWordToArabic(word) {
+    let w = word.toLowerCase().replace(/[^a-z']/g, '');
+    if (!w) return '';
+    w = w.replace(/'/g, '');
+    if (WORD_MAP[w]) return WORD_MAP[w];
+
+    const digraphs = [
+      ['tion', 'شن'], ['sion', 'جن'], ['ough', 'و'], ['eigh', 'ي'],
+      ['sch', 'ش'], ['tch', 'تش'], ['sh', 'ش'], ['ch', 'تش'], ['th', 'ث'],
+      ['ph', 'ف'], ['kh', 'خ'], ['gh', 'غ'], ['zh', 'ج'], ['qu', 'كو'],
+      ['ck', 'ك'], ['ng', 'نغ'], ['oo', 'و'], ['ee', 'ي'], ['ea', 'ي'],
+      ['ou', 'او'], ['ow', 'او'], ['ai', 'اي'], ['ay', 'اي'], ['ei', 'اي'],
+      ['ey', 'ي'], ['oi', 'وي'], ['oy', 'وي'], ['au', 'او'], ['aw', 'او'],
+      ['ie', 'ي'], ['ue', 'و']
+    ];
+    const singles = {
+      a: 'ا', b: 'ب', c: 'ك', d: 'د', e: 'ي', f: 'ف', g: 'غ', h: 'ه',
+      i: 'ي', j: 'ج', k: 'ك', l: 'ل', m: 'م', n: 'ن', o: 'و', p: 'ب',
+      q: 'ك', r: 'ر', s: 'س', t: 'ت', u: 'و', v: 'ف', w: 'و', x: 'كس',
+      y: 'ي', z: 'ز'
+    };
+
+    let out = '';
+    let i = 0;
+    while (i < w.length) {
+      let matched = false;
+      for (const [pat, ar] of digraphs) {
+        if (w.startsWith(pat, i)) {
+          out += ar;
+          i += pat.length;
+          matched = true;
+          break;
+        }
+      }
+      if (matched) continue;
+      const ch = w[i];
+      // Handle soft c before e/i/y -> س
+      if (ch === 'c' && i + 1 < w.length && 'eiy'.includes(w[i + 1])) {
+        out += 'س';
+      } else if (ch === 'e' && i === w.length - 1 && out.length >= 2) {
+        // Silent trailing e
+      } else if (ch === 'a' && i === 0) {
+        out += 'أ';
+      } else if ((ch === 'i' || ch === 'e') && i === 0) {
+        out += 'إ';
+      } else {
+        out += singles[ch] || '';
+      }
+      i++;
+    }
+    return out;
+  }
 
   let fallbackName = trimmed;
   let lower = fallbackName.toLowerCase();
 
-  // Strip prefixes
+  // Strip Arabic "Al-" prefix cleanly
+  let alPrefix = '';
   if (lower.startsWith("al-") || lower.startsWith("al ")) {
-    fallbackName = "الـ " + fallbackName.slice(3).trim();
+    alPrefix = 'ال';
+    fallbackName = fallbackName.slice(3).trim();
   }
 
-  // Check if we can translate English words
-  let words = fallbackName.split(/\s+/);
-  let translatedWords = words.map(w => {
+  const words = fallbackName.split(/\s+/);
+  const translatedWords = words.map(w => {
+    if (!/[a-zA-Z]/.test(w)) return w;
     const lw = w.toLowerCase().replace(/[^a-z]/g, '');
-    return WORD_MAP[lw] || w;
+    return WORD_MAP[lw] || transliterateWordToArabic(w) || w;
   });
-  fallbackName = translatedWords.join(' ');
+  fallbackName = (alPrefix ? alPrefix + translatedWords.join(' ') : translatedWords.join(' ')).replace(/\s+/g, ' ').trim();
 
   return {
     name: fallbackName,
