@@ -320,16 +320,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     activeChannel = channel;
     const streamUrl = channel.streamUrl || channel.fallbackUrl;
 
-    // Update browser URL query to this channel's unique ID & SEO-friendly Arabic title
-    const slug = generateSeoSlug(channel.name);
-    let channelUrl = `${window.location.origin}/?ch=${encodeURIComponent(channel.id)}&title=${encodeURIComponent(slug)}`;
+    // Update browser URL to this channel's unique /ch/:id path
+    let channelUrl = `${window.location.origin}/ch/${encodeURIComponent(channel.id)}`;
     if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
-      let cleanPath = window.location.pathname;
-      if (cleanPath.endsWith('/index.html')) {
-        cleanPath = cleanPath.slice(0, -10) || '/';
-      }
-      const relativeUrl = `${cleanPath}?ch=${encodeURIComponent(channel.id)}&title=${encodeURIComponent(slug)}`;
-      window.history.replaceState({ chId: channel.id }, '', relativeUrl);
+      window.history.replaceState({ chId: channel.id }, '', channelUrl);
     }
 
     // Dynamic document title & comprehensive SEO meta tags (description, OpenGraph, Twitter, Schema)
@@ -468,8 +462,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       shareModalText.textContent = `انشر رابط بث قناة "${channel.name}" مباشرة لأصدقائك في شبكات التواصل الاجتماعي:`;
     }
 
-    const slug = generateSeoSlug(channel.name);
-    const shareUrl = `${window.location.origin}/?ch=${encodeURIComponent(channel.id)}&title=${encodeURIComponent(slug)}`;
+    const shareUrl = `${window.location.origin}/ch/${encodeURIComponent(channel.id)}`;
     const shareText = `شاهد الآن بث حي ومباشر لقناة "${channel.name}" بجودة عالية عبر منصة arabialivetv.com 📺:`;
 
     if (shareWhatsapp) shareWhatsapp.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`;
