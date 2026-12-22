@@ -646,7 +646,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <i class="fa-solid fa-share-nodes"></i>
           </button>
           <div class="channel-logo-wrapper">
-            <img src="${ch.logo}" alt="${ch.name}" class="channel-logo-img">
+            <img src="${ch.logo}" alt="${ch.name} بث مباشر" class="channel-logo-img" loading="lazy" width="80" height="80">
             <div class="play-overlay">
               <i class="fa-solid fa-play"></i>
             </div>
