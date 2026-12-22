@@ -326,7 +326,12 @@ Sitemap: https://arabialivetv.com/sitemap.xml
 // ========================== PAGE & SEO ROUTES ==========================
 app.get('/', serveIndexWithSeo);
 app.get('/index.html', serveIndexWithSeo);
-app.get('/channel/:slugAndId', serveIndexWithSeo);
+app.get('/channel/:slugAndId', (req, res) => {
+  const p = req.params.slugAndId;
+  const i = p.lastIndexOf('-ch-');
+  if (i !== -1) return res.redirect(301, '/ch/' + p.slice(i + 1));
+  return res.redirect(301, '/');
+});
 app.get('/ch/:id', serveIndexWithSeo);
 app.get('/sitemap.xml', serveSitemapXml);
 app.get('/robots.txt', serveRobotsTxt);
