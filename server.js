@@ -133,6 +133,10 @@ function escapeHtml(str) {
 
 function serveIndexWithSeo(req, res) {
   try {
+    const CATS = {
+      sports: 'رياضية', movies: 'أفلام وسينما', news: 'إخبارية',
+      islamic: 'قرآنية ودينية', drama: 'دراما وترفيه', kids: 'أطفال', docu: 'وثائقية'
+    };
     const indexPath = path.join(__dirname, 'index.html');
     let html = fs.readFileSync(indexPath, 'utf8');
 
@@ -253,6 +257,18 @@ function serveIndexWithSeo(req, res) {
     }
     if (jsonLd) {
       html = html.replace(/<script type="application\/ld\+json" id="schemaStructuredData">[\s\S]*?<\/script>/i, `<script type="application/ld+json" id="schemaStructuredData">${JSON.stringify(jsonLd)}</script>`);
+    }
+    if (targetChannel) {
+      const cat = CATS[targetChannel.category] || 'عربية';
+      const a = escapeHtml(targetChannel.name);
+      const b = escapeHtml(targetChannel.country || 'عربية');
+      const q = escapeHtml(targetChannel.quality || 'عالية');
+      const p1 = `${a} قناة ${b} من نوع ${cat}، تُبث على مدار الساعة.`;
+      const p2 = targetChannel.description ? escapeHtml(targetChannel.description) : '';
+      const p3 = `الصفحة تعرض البث بجودة ${q}، وإذا توقف البث نستبدله برابط آخر.`;
+      const box = 'max-width:900px;margin:16px auto;padding:0 14px;line-height:1.95';
+      const intro = `<section class="seo-intro" style="${box}"><p>${p1} ${p2} ${p3}</p></section>`;
+      html = html.replace('<section id="channelsSection">', intro + '<section id="channelsSection">');
     }
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
