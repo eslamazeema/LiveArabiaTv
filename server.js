@@ -335,6 +335,32 @@ app.get('/channel/:slugAndId', (req, res) => {
   return res.redirect(301, '/');
 });
 app.get('/ch/:id', serveIndexWithSeo);
+app.get('/channels', (req, res) => {
+  const CATS = { sports:'قنوات رياضية', movies:'قنوات أفلام', news:'قنوات إخبارية',
+                 islamic:'قنوات قرآنية', drama:'دراما وترفيه', kids:'قنوات أطفال', docu:'وثائقية' };
+  const TITLE = 'كل القنوات العربية بث مباشر | دليل القنوات';
+  const DESC  = 'قائمة كاملة بالقنوات العربية المتاحة بث مباشر: رياضة وأفلام وأخبار وقرآن ودراما وأطفال، مع رابط مشاهدة لكل قناة.';
+  const H1AR  = 'كل القنوات العربية بث مباشر';
+  const SUF   = 'بث مباشر';
+  const all = db.getAllChannels();
+  let body = '';
+  for (const k in CATS) {
+    const list = all.filter(c => c.category === k);
+    if (!list.length) continue;
+    body += `<h2>${CATS[k]}</h2><ul>` + list.map(c =>
+      `<li><a href="/ch/${encodeURIComponent(c.id)}">${escapeHtml(c.name)} ${SUF}</a></li>`
+    ).join('') + `</ul>`;
+  }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>${TITLE}</title>
+<meta name="description" content="${DESC}">
+<link rel="canonical" href="https://arabialivetv.com/channels">
+<link rel="stylesheet" href="/style.css"></head>
+<body><main style="max-width:900px;margin:0 auto;padding:20px">
+<h1>${H1AR}</h1>${body}
+</main></body></html>`);
+});
 app.get('/sitemap.xml', serveSitemapXml);
 app.get('/robots.txt', serveRobotsTxt);
 app.get('/ads.txt', (req, res) => {
