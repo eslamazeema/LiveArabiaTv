@@ -259,47 +259,22 @@ function serveIndexWithSeo(req, res) {
 
 function serveSitemapXml(req, res) {
   try {
-    const today = new Date().toISOString().split('T')[0];
     const allChannels = db.getAllChannels();
-    const allRadios = db.getAllRadios();
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://arabialivetv.com/</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>always</changefreq>
-    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://arabialivetv.com/channels</loc>
   </url>
 `;
 
     allChannels.forEach(ch => {
-      const slug = generateSeoSlug(ch.name);
-      const chUrl = `https://arabialivetv.com/channel/${encodeURIComponent(slug)}-${encodeURIComponent(ch.id)}`;
+      const chUrl = `https://arabialivetv.com/ch/${encodeURIComponent(ch.id)}`;
       xml += `  <url>
     <loc>${chUrl}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <video:video>
-      <video:thumbnail_loc>${escapeHtml(ch.logo || 'https://arabialivetv.com/favicon.ico')}</video:thumbnail_loc>
-      <video:title>${escapeHtml(ch.name)} بث مباشر</video:title>
-      <video:description>${escapeHtml(ch.description || `مشاهدة بث مباشر لقناة ${ch.name} بجودة عالية وبدون تقطيع`)}</video:description>
-      <video:live>yes</video:live>
-    </video:video>
-  </url>
-`;
-    });
-
-    allRadios.forEach(r => {
-      const slug = generateSeoSlug(r.name);
-      const radUrl = `https://arabialivetv.com/?radio=${encodeURIComponent(r.id)}&amp;title=${encodeURIComponent(slug)}`;
-      xml += `  <url>
-    <loc>${radUrl}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
   </url>
 `;
     });
