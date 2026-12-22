@@ -168,11 +168,10 @@ function serveIndexWithSeo(req, res) {
     }
 
     if (targetChannel) {
-      const slug = generateSeoSlug(targetChannel.name);
       pageTitle = `${targetChannel.name} - بث مباشر | arabialivetv.com`;
       pageDesc = `شاهد الآن البث المباشر لقناة ${targetChannel.name} بجودة عالية Full HD وبدون تقطيع على مدار 24 ساعة عبر منصة عربية لايف تي في.`;
       pageKeywords = `${targetChannel.name}, بث مباشر ${targetChannel.name}, قناة ${targetChannel.name}, ${targetChannel.country || 'قنوات عربية'}, بث مباشر للقنوات, مباريات اليوم, arabialivetv`;
-      pageUrl = `https://arabialivetv.com/?ch=${encodeURIComponent(targetChannel.id)}&title=${encodeURIComponent(slug)}`;
+      pageUrl = `https://arabialivetv.com/ch/${encodeURIComponent(targetChannel.id)}`;
       pageImage = targetChannel.logo || pageImage;
 
       jsonLd = {
