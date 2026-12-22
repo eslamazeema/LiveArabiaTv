@@ -223,6 +223,12 @@ function serveIndexWithSeo(req, res) {
     if (pageTitle) {
       html = html.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(pageTitle)}</title>`);
     }
+    if (targetChannel) {
+      html = html.replace(
+        /<h1 id="siteHeaderTitle">[\s\S]*?<\/h1>/,
+        `<h1 id="siteHeaderTitle">${escapeHtml(targetChannel.name)} بث مباشر</h1>`
+      );
+    }
     if (pageDesc) {
       html = html.replace(/<meta name="description" content="[^"]*"/i, `<meta name="description" content="${escapeHtml(pageDesc)}"`);
     }
