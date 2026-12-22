@@ -167,6 +167,11 @@ function serveIndexWithSeo(req, res) {
       targetRadio = allRadios.find(r => r.id === radioId || generateSeoSlug(r.name) === radioId);
     }
 
+    if (chId && !targetChannel && !targetRadio) {
+      res.status(404);
+      // the page still renders, but the status is now correct
+    }
+
     if (targetChannel) {
       pageTitle = `${targetChannel.name} - بث مباشر | arabialivetv.com`;
       pageDesc = `شاهد الآن البث المباشر لقناة ${targetChannel.name} بجودة عالية Full HD وبدون تقطيع على مدار 24 ساعة عبر منصة عربية لايف تي في.`;
