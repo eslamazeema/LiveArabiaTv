@@ -156,7 +156,7 @@ function serveIndexWithSeo(req, res) {
     let pageDesc = 'منصة بث مباشر للقنوات الفضائية الفاخرة للبث المباشر للقنوات العربية والرياضية، مشاهدة المباريات اليومية بث مباشر، والأخبار الرياضية العاجلة لحظة بلحظة.';
     let pageKeywords = 'بث مباشر للقنوات الفضائية, بث مباشر للمباريات, مشاهدة المباريات مباشر, أخبار الرياضة, جدول المباريات اليومية, قنوات عربية, عربية لايف تي في';
     let pageUrl = 'https://arabialivetv.com/';
-    let pageImage = 'https://arabialivetv.com/favicon.ico';
+    let pageImage = 'https://arabialivetv.com/assets/og-image-1200x630.png';
     let jsonLd = null;
 
     let targetChannel = null;
@@ -181,7 +181,9 @@ function serveIndexWithSeo(req, res) {
       pageDesc = `شاهد الآن البث المباشر لقناة ${targetChannel.name} بجودة عالية Full HD وبدون تقطيع على مدار 24 ساعة عبر منصة عربية لايف تي في.`;
       pageKeywords = `${targetChannel.name}, بث مباشر ${targetChannel.name}, قناة ${targetChannel.name}, ${targetChannel.country || 'قنوات عربية'}, بث مباشر للقنوات, مباريات اليوم, arabialivetv`;
       pageUrl = `https://arabialivetv.com/ch/${encodeURIComponent(targetChannel.id)}`;
-      pageImage = targetChannel.logo || pageImage;
+      pageImage = (targetChannel.logo && /^https?:\/\//.test(targetChannel.logo))
+        ? targetChannel.logo
+        : 'https://arabialivetv.com/assets/og-image-1200x630.png';
 
       jsonLd = {
         "@context": "https://schema.org",
@@ -212,7 +214,9 @@ function serveIndexWithSeo(req, res) {
       pageDesc = `استمع الآن إلى البث المباشر لإذاعة ${targetRadio.name} بصوت نقي وعالي الجودة على مدار الساعة عبر عربية لايف تي في.`;
       pageKeywords = `إذاعة ${targetRadio.name}, راديو ${targetRadio.name}, بث إذاعي مباشر, إذاعات القرآن, إذاعات مصرية وعربية, arabialivetv`;
       pageUrl = `https://arabialivetv.com/?radio=${encodeURIComponent(targetRadio.id)}&title=${encodeURIComponent(slug)}`;
-      pageImage = targetRadio.logo || pageImage;
+      pageImage = (targetRadio.logo && /^https?:\/\//.test(targetRadio.logo))
+        ? targetRadio.logo
+        : pageImage;
 
       jsonLd = {
         "@context": "https://schema.org",
