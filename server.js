@@ -187,25 +187,17 @@ function serveIndexWithSeo(req, res) {
 
       jsonLd = {
         "@context": "https://schema.org",
-        "@type": "BroadcastEvent",
-        "name": `بث مباشر ${targetChannel.name}`,
-        "description": targetChannel.description || pageDesc,
+        "@type": "VideoObject",
+        "name": `${targetChannel.name} بث مباشر`,
+        "description": pageDesc,
+        "thumbnailUrl": ["https://arabialivetv.com/assets/og-image-1200x630.png"],
+        "uploadDate": "2026-12-01T00:00:00+02:00",
+        "embedUrl": `https://arabialivetv.com/ch/${encodeURIComponent(targetChannel.id)}`,
         "isLiveBroadcast": true,
-        "startDate": new Date().toISOString(),
-        "broadcastOfEvent": {
-          "@type": "Event",
-          "name": `البث الفضائي لقناة ${targetChannel.name}`,
-          "location": {
-            "@type": "Place",
-            "name": targetChannel.country || "الوطن العربي"
-          }
-        },
-        "video": {
-          "@type": "VideoObject",
-          "name": `${targetChannel.name} بث مباشر`,
-          "description": pageDesc,
-          "thumbnailUrl": pageImage,
-          "uploadDate": "2024-01-01T00:00:00Z"
+        "publication": {
+          "@type": "BroadcastEvent",
+          "isLiveBroadcast": true,
+          "startDate": "2026-12-01T00:00:00+02:00"
         }
       };
     } else if (targetRadio) {
