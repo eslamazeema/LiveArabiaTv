@@ -35,7 +35,8 @@ backend_files = [
     "manifest.json",
     "arabia-live-tv.apk",
     "arabia-live-tv.mobileconfig",
-    "channels_backup_v5.5.json"
+    "channels_backup_v5.5.json",
+    "channels_backup_v6.1.json"
 ]
 
 frontend_files = [

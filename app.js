@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Categories remain static
   let categories = (typeof DEFAULT_CATEGORIES !== 'undefined') ? DEFAULT_CATEGORIES : [
     { id: 'all', name: 'الكل', icon: 'fa-globe' },
+    { id: 'movies', name: 'أفلام وسينما', icon: 'fa-film' },
     { id: 'sports', name: 'الرياضة والمباريات', icon: 'fa-futbol' },
     { id: 'news', name: 'الأخبار العالمية', icon: 'fa-newspaper' },
     { id: 'islamic', name: 'قرآن وإسلاميات', icon: 'fa-kaaba' },
@@ -194,30 +195,60 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderCategories() {
     if (!categoriesContainer) return;
     const totalFavs = (favorites ? favorites.length : 0) + (radioFavorites ? radioFavorites.length : 0);
+
+    const categoryCounts = {};
+    for (const ch of channels) {
+      const catId = ch.category || 'all';
+      categoryCounts[catId] = (categoryCounts[catId] || 0) + 1;
+    }
+
+    const baseCats = categories.length > 0 ? categories : [{ id: 'all', name: 'الكل', icon: 'fa-globe' }];
+    const knownIds = new Set(baseCats.map(c => c.id));
+    const extraCats = Object.keys(categoryCounts)
+      .filter(id => id && !knownIds.has(id) && id !== 'favs')
+      .map(id => ({ id, name: id, icon: 'fa-tv' }));
+
+    const allCat = {
+      ...baseCats[0],
+      count: channels.length
+    };
     const favCatItem = {
       id: 'favs',
-      name: `المفضلة (${totalFavs})`,
+      name: 'المفضلة',
+      count: totalFavs,
       icon: 'fa-heart',
       isFav: true
     };
-    const displayCategories = [
-      categories[0], // 'الكل'
-      favCatItem,
-      ...categories.slice(1)
-    ];
+    const subCats = [...baseCats.slice(1), ...extraCats].map(cat => ({
+      ...cat,
+      count: categoryCounts[cat.id] || 0
+    }));
+
+    const displayCategories = [allCat, favCatItem, ...subCats];
 
     categoriesContainer.innerHTML = displayCategories.map(cat => `
-      <button class="category-btn ${cat.id === currentCategory ? 'active' : ''} ${cat.isFav ? 'fav-category-pill' : ''}" data-id="${cat.id}">
-        <i class="fa-${cat.id === currentCategory && cat.isFav ? 'solid' : (cat.isFav ? 'solid' : 'solid')} ${cat.icon}" ${cat.isFav ? 'style="color: #ff1744;"' : ''}></i>
+      <button type="button" class="category-btn ${cat.id === currentCategory ? 'active' : ''} ${cat.isFav ? 'fav-category-pill' : ''}" data-id="${cat.id}">
+        <i class="fa-solid ${cat.icon}" ${cat.isFav ? 'style="color: #ff1744;"' : ''}></i>
         <span>${cat.name}</span>
+        <span class="cat-count">${cat.count}</span>
       </button>
     `).join('');
 
     categoriesContainer.querySelectorAll('.category-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         currentCategory = btn.dataset.id;
+        if (currentCategory === 'favs') {
+          if (document.body.dataset.androidTab !== 'favs') {
+            document.body.dataset.androidTab = 'favs';
+            syncAndroidNavHighlight('favs');
+          }
+        } else if (document.body.dataset.androidTab === 'favs') {
+          document.body.dataset.androidTab = 'channels';
+          syncAndroidNavHighlight('channels');
+        }
         renderCategories();
         filterAndRenderChannels();
+        if (channelsGrid) channelsGrid.scrollLeft = 0;
         if (currentCategory === 'favs') {
           const channelsSection = document.getElementById('channelsSection');
           if (channelsSection) {
@@ -552,6 +583,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (channelsSectionHeaderTitle) {
       if (currentCategory === 'favs') {
         channelsSectionHeaderTitle.innerHTML = `<i class="fa-solid fa-heart" style="color: #ff1744;"></i> قائمتي المفضلة`;
+      } else if (currentCategory !== 'all') {
+        const activeCat = categories.find(c => c.id === currentCategory);
+        const catName = activeCat ? activeCat.name : currentCategory;
+        const catIcon = activeCat ? activeCat.icon : 'fa-tv';
+        channelsSectionHeaderTitle.innerHTML = `<i class="fa-solid ${catIcon}" style="color: var(--primary);"></i> القنوات الفضائية • ${catName}`;
       } else {
         channelsSectionHeaderTitle.innerHTML = `<i class="fa-solid fa-satellite-dish" style="color: var(--primary);"></i> القنوات الفضائية المباشرة`;
       }
@@ -2110,19 +2146,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   const siteHeaderTitle = document.getElementById('siteHeaderTitle');
   const siteHeaderSubtitle = document.getElementById('siteHeaderSubtitle');
 
+  function syncAndroidNavHighlight(tabKey) {
+    if (!androidBottomNav) return;
+    androidBottomNav.querySelectorAll('.android-nav-item').forEach(el => el.classList.remove('active'));
+    let activeEl = null;
+    if (tabKey === 'channels') activeEl = androidTabChannels;
+    else if (tabKey === 'matches') activeEl = androidTabMatches;
+    else if (tabKey === 'radio') activeEl = androidTabRadio;
+    else if (tabKey === 'news') activeEl = androidTabNews;
+    else if (tabKey === 'favs') activeEl = androidTabFavs;
+    if (activeEl) activeEl.classList.add('active');
+  }
+
   function switchAndroidTab(tabKey) {
     document.body.dataset.androidTab = tabKey;
-
-    if (androidBottomNav) {
-      androidBottomNav.querySelectorAll('.android-nav-item').forEach(el => el.classList.remove('active'));
-      let activeEl = null;
-      if (tabKey === 'channels') activeEl = androidTabChannels;
-      else if (tabKey === 'matches') activeEl = androidTabMatches;
-      else if (tabKey === 'radio') activeEl = androidTabRadio;
-      else if (tabKey === 'news') activeEl = androidTabNews;
-      else if (tabKey === 'favs') activeEl = androidTabFavs;
-      if (activeEl) activeEl.classList.add('active');
-    }
+    syncAndroidNavHighlight(tabKey);
 
     // Android tactile haptic vibration
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
@@ -2139,8 +2177,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       if (currentCategory === 'favs') {
         currentCategory = 'all';
-        renderCategories();
       }
+      renderCategories();
       filterAndRenderChannels();
     } else if (tabKey === 'matches') {
       if (siteHeaderTitle) siteHeaderTitle.textContent = 'جدول ومواعيد المباريات';
@@ -2531,6 +2569,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     ro.observe(playerCard);
   }
 
+  renderCategories();
   renderMatches();
   renderSportsNews();
   renderRadios();

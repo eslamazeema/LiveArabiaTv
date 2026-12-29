@@ -2069,52 +2069,58 @@ function syncStreamsToDirectHls() {
       });
     }
 
-    // One-time safe restore from V5.5 snapshot (INSERT OR IGNORE only — preserves all existing rows)
-    try {
-      const syncedRow = db.prepare("SELECT value FROM site_settings WHERE key = 'v55_snapshot_synced'").get();
-      const backupPath = path.join(__dirname, 'channels_backup_v5.5.json');
-      if ((!syncedRow || syncedRow.value !== '1') && fs.existsSync(backupPath)) {
-        const snap = JSON.parse(fs.readFileSync(backupPath, 'utf8'));
-        const snapChannels = Array.isArray(snap.channels) ? snap.channels : [];
-        const snapRadios = Array.isArray(snap.radios) ? snap.radios : [];
-        for (const c of snapChannels) {
-          insertChannel.run({
-            id: c.id,
-            name: c.name || '',
-            category: c.category || 'all',
-            country: c.country || 'عربي',
-            quality: c.quality || 'Full HD',
-            logo: c.logo || '',
-            type: c.type || (c.streamUrl && c.streamUrl.includes('.m3u8') ? 'hls' : 'iframe'),
-            streamUrl: c.streamUrl || '',
-            fallbackUrl: c.fallbackUrl || c.streamUrl || '',
-            description: c.description || '',
-            isFeatured: c.isFeatured ? 1 : 0,
-            isDefault: c.isDefault ? 1 : 0,
-            viewersCount: c.viewersCount || 15000,
-            sortOrder: c.sortOrder || 0
-          });
+    // One-time safe restore from versioned snapshots (INSERT OR IGNORE only — preserves all existing rows)
+    const insertRadioSnapshot = db.prepare(`
+      INSERT OR IGNORE INTO radios (id, name, country, stream_url, logo, icon, description, sort_order)
+      VALUES (@id, @name, @country, @streamUrl, @logo, @icon, @description, @sortOrder)
+    `);
+    const snapshotVersions = [
+      { key: 'v55_snapshot_synced', file: 'channels_backup_v5.5.json', label: 'V5.5' },
+      { key: 'v61_snapshot_synced', file: 'channels_backup_v6.1.json', label: 'V6.1' }
+    ];
+    for (const snapCfg of snapshotVersions) {
+      try {
+        const syncedRow = db.prepare('SELECT value FROM site_settings WHERE key = ?').get(snapCfg.key);
+        const backupPath = path.join(__dirname, snapCfg.file);
+        if ((!syncedRow || syncedRow.value !== '1') && fs.existsSync(backupPath)) {
+          const snap = JSON.parse(fs.readFileSync(backupPath, 'utf8'));
+          const snapChannels = Array.isArray(snap.channels) ? snap.channels : [];
+          const snapRadios = Array.isArray(snap.radios) ? snap.radios : [];
+          for (const c of snapChannels) {
+            insertChannel.run({
+              id: c.id,
+              name: c.name || '',
+              category: c.category || 'all',
+              country: c.country || 'عربي',
+              quality: c.quality || 'Full HD',
+              logo: c.logo || '',
+              type: c.type || (c.streamUrl && c.streamUrl.includes('.m3u8') ? 'hls' : 'iframe'),
+              streamUrl: c.streamUrl || '',
+              fallbackUrl: c.fallbackUrl || c.streamUrl || '',
+              description: c.description || '',
+              isFeatured: c.isFeatured ? 1 : 0,
+              isDefault: c.isDefault ? 1 : 0,
+              viewersCount: c.viewersCount || 15000,
+              sortOrder: c.sortOrder || 0
+            });
+          }
+          for (const r of snapRadios) {
+            insertRadioSnapshot.run({
+              id: r.id,
+              name: r.name || '',
+              country: r.country || 'عربي',
+              streamUrl: r.streamUrl || '',
+              logo: r.logo || '',
+              icon: r.icon || 'fa-radio',
+              description: r.description || '',
+              sortOrder: r.sortOrder || 0
+            });
+          }
+          db.prepare("INSERT OR REPLACE INTO site_settings (key, value, updated_at) VALUES (?, '1', datetime('now'))").run(snapCfg.key);
         }
-        const insertRadio = db.prepare(`
-          INSERT OR IGNORE INTO radios (id, name, country, stream_url, logo, icon, description, sort_order)
-          VALUES (@id, @name, @country, @streamUrl, @logo, @icon, @description, @sortOrder)
-        `);
-        for (const r of snapRadios) {
-          insertRadio.run({
-            id: r.id,
-            name: r.name || '',
-            country: r.country || 'عربي',
-            streamUrl: r.streamUrl || '',
-            logo: r.logo || '',
-            icon: r.icon || 'fa-radio',
-            description: r.description || '',
-            sortOrder: r.sortOrder || 0
-          });
-        }
-        db.prepare("INSERT OR REPLACE INTO site_settings (key, value, updated_at) VALUES ('v55_snapshot_synced', '1', datetime('now'))").run();
+      } catch (e) {
+        console.error(`${snapCfg.label} snapshot sync warning:`, e.message);
       }
-    } catch (e) {
-      console.error('V5.5 snapshot sync warning:', e.message);
     }
   } else {
     const data = readJsonDb();
