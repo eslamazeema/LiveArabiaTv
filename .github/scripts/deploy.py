@@ -31,7 +31,6 @@ backend_files = [
     "admin.js",
     "ads.txt",
     "robots.txt",
-    "sitemap.xml",
     "sw.js",
     "manifest.json",
     "arabia-live-tv.apk",
@@ -50,7 +49,6 @@ frontend_files = [
     "live_score_service.js",
     "ads.txt",
     "robots.txt",
-    "sitemap.xml",
     "sw.js",
     "manifest.json",
     "arabia-live-tv.apk"
@@ -89,6 +87,32 @@ for target in targets:
                 ftp.storbinary(f"STOR {fname}", f)
             print(f"  -> Uploaded {fname} ({os.path.getsize(fpath)} bytes)")
 
+    # Remove stale static sitemap.xml so Express /sitemap.xml route handles it
+    try:
+        ftp.delete("sitemap.xml")
+        print(f"  -> Removed stale sitemap.xml from {target}")
+    except Exception:
+        pass
+
+    # Upload top-level assets (e.g. og-image-1200x630.png) to backend target
+    assets_root = os.path.join(repo_root, "assets")
+    if os.path.exists(assets_root):
+        try:
+            try:
+                ftp.mkd(f"{target}/assets")
+            except Exception:
+                pass
+            ftp.cwd(f"{target}/assets")
+            for af in os.listdir(assets_root):
+                apath = os.path.join(assets_root, af)
+                if os.path.isfile(apath):
+                    with open(apath, "rb") as f:
+                        ftp.storbinary(f"STOR {af}", f)
+                    print(f"  -> Uploaded assets/{af} to {target}/assets")
+            ftp.cwd(target)
+        except Exception as e:
+            print(f"  -> Notice uploading assets to {target}: {e}")
+
     # Ensure tmp directory exists and touch restart.txt for Passenger reload
     try:
         try:
@@ -113,8 +137,31 @@ try:
             with open(fpath, "rb") as f:
                 ftp.storbinary(f"STOR {fname}", f)
             print(f"  -> Uploaded {fname} to /public_html")
+    try:
+        ftp.delete("sitemap.xml")
+        print("  -> Removed stale sitemap.xml from /public_html")
+    except Exception:
+        pass
 except Exception as e:
     print("Error uploading to public_html:", e)
+
+# Upload top-level assets (e.g. og-image-1200x630.png) to /public_html/assets
+assets_root = os.path.join(repo_root, "assets")
+if os.path.exists(assets_root):
+    try:
+        try:
+            ftp.mkd("/public_html/assets")
+        except Exception:
+            pass
+        ftp.cwd("/public_html/assets")
+        for af in os.listdir(assets_root):
+            apath = os.path.join(assets_root, af)
+            if os.path.isfile(apath):
+                with open(apath, "rb") as f:
+                    ftp.storbinary(f"STOR {af}", f)
+                print(f"  -> Uploaded assets/{af} to /public_html/assets")
+    except Exception as e:
+        print("Notice uploading top-level assets:", e)
 
 # Upload assets if available
 assets_dir = os.path.join(repo_root, "assets", "logos")
