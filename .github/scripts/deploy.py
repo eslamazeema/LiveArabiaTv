@@ -1,6 +1,8 @@
 import ftplib
 import os
 import io
+import sqlite3
+import tempfile
 import urllib.request
 import json
 import ssl
@@ -62,14 +64,72 @@ print("✅ FTP logged in successfully!")
 
 # Detect Node.js versions
 targets = ["/hbuilds/current/nodejs"]
+scan_dirs = ["/hbuilds/current/nodejs", "/public_html", "/"]
 try:
     ftp.cwd("/hbuilds/versions")
     versions = [v for v in ftp.nlst() if v not in ['.', '..']]
     print("Detected version directories:", versions)
     for v in versions:
         targets.append(f"/hbuilds/versions/{v}/nodejs")
+        scan_dirs.append(f"/hbuilds/versions/{v}/nodejs")
+        scan_dirs.append(f"/hbuilds/versions/{v}")
 except Exception as e:
     print("Warning inspecting /hbuilds/versions:", e)
+
+# Scan Hostinger directories for any fuller SQLite DB (e.g. > 113 channels) and preserve it
+best_db = {"channels": 0, "radios": 0, "path": None, "src": None}
+inspect_tmp = tempfile.mkdtemp(prefix="altv_inspect_")
+for idx, sdir in enumerate(dict.fromkeys(scan_dirs)):
+    try:
+        ftp.cwd(sdir)
+        entries = ftp.nlst()
+    except Exception:
+        continue
+    db_names = [os.path.basename(e) for e in entries if os.path.basename(e).endswith(".db")]
+    for dname in db_names:
+        local_dir = os.path.join(inspect_tmp, f"{idx}_{dname}")
+        os.makedirs(local_dir, exist_ok=True)
+        local_db = os.path.join(local_dir, dname)
+        try:
+            with open(local_db, "wb") as lf:
+                ftp.retrbinary(f"RETR {dname}", lf.write)
+            for suffix in ("-wal", "-shm"):
+                side = dname + suffix
+                if any(os.path.basename(e) == side for e in entries):
+                    try:
+                        with open(os.path.join(local_dir, side), "wb") as sf:
+                            ftp.retrbinary(f"RETR {side}", sf.write)
+                    except Exception:
+                        pass
+            conn = sqlite3.connect(local_db)
+            try:
+                conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+            except Exception:
+                pass
+            ch_cnt = conn.execute("SELECT COUNT(*) FROM channels").fetchone()[0]
+            rad_cnt = conn.execute("SELECT COUNT(*) FROM radios").fetchone()[0]
+            conn.close()
+            print(f"Inspected {sdir}/{dname}: channels={ch_cnt}, radios={rad_cnt}")
+            if ch_cnt > best_db["channels"]:
+                best_db = {"channels": ch_cnt, "radios": rad_cnt, "path": local_db, "src": f"{sdir}/{dname}"}
+        except Exception as e:
+            print(f"Skip inspect {sdir}/{dname}: {e}")
+
+restored_db_path = None
+if best_db["channels"] > 113 and best_db["path"]:
+    print(f"Found fuller database at {best_db['src']} ({best_db['channels']} channels, {best_db['radios']} radios); preparing restore...")
+    conn = sqlite3.connect(best_db["path"])
+    try:
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+        conn.execute("PRAGMA journal_mode=DELETE;")
+        conn.execute("INSERT OR REPLACE INTO site_settings (key, value, updated_at) VALUES ('v55_snapshot_synced', '1', datetime('now'))")
+        conn.execute("INSERT OR REPLACE INTO site_settings (key, value, updated_at) VALUES ('v61_snapshot_synced', '1', datetime('now'))")
+        conn.commit()
+        restored_db_path = best_db["path"]
+    except Exception as e:
+        print("Error preparing restored DB:", e)
+    finally:
+        conn.close()
 
 # Upload backend and app files to nodejs targets
 for target in targets:
@@ -94,6 +154,20 @@ for target in targets:
         print(f"  -> Removed stale sitemap.xml from {target}")
     except Exception:
         pass
+
+    # If a fuller (>113 channels) DB was recovered from another build dir, restore it cleanly
+    if restored_db_path and os.path.exists(restored_db_path):
+        try:
+            for stale_wal in ("altv_database.db-wal", "altv_database.db-shm"):
+                try:
+                    ftp.delete(stale_wal)
+                except Exception:
+                    pass
+            with open(restored_db_path, "rb") as dbf:
+                ftp.storbinary("STOR altv_database.db", dbf)
+            print(f"  -> ✅ Restored fuller altv_database.db ({best_db['channels']} channels) to {target}")
+        except Exception as e:
+            print(f"  -> Notice restoring altv_database.db to {target}: {e}")
 
     # Upload top-level assets (e.g. og-image-1200x630.png) to backend target
     assets_root = os.path.join(repo_root, "assets")
