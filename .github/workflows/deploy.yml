@@ -20,6 +20,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: 🛡️ Verify channels guard
+        run: node tools/channels-guard.js
+
       - name: 🚀 Deploy Files & Restart Production Server
         env:
           FTP_HOST: ${{ secrets.FTP_HOST || '82.198.228.113' }}
