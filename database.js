@@ -7287,7 +7287,185 @@ const DEFAULT_CHANNELS = [
     "viewersCount": 5167,
     "sortOrder": 491,
     "isDefault": false
+  },
+
+  {
+    "id": "ch-1798739082486",
+    "name": "طيور الجنة",
+    "category": "kids",
+    "language": "ar",
+    "type": "iframe",
+    "streamUrl": "https://www.youtube.com/embed/live_stream?channel=UCZbpK_Lgctew3YNELlG2ecw",
+    "fallbackUrl": "https://www.youtube.com/embed/live_stream?channel=UCZbpK_Lgctew3YNELlG2ecw",
+    "logo": "https://yt3.googleusercontent.com/fgFncaZNrLLQvwvRqG6l15ui-ze29yqsIIuAFM2NMCwMNaC48Sc5m_70NMBeXePFG_EQ3_xEDg=s900-c-k-c0x00ffffff-no-rj",
+    "sortOrder": 492
+  },
+  {
+    "id": "ch-1798739082487",
+    "name": "كوجي TV",
+    "category": "kids",
+    "language": "ar",
+    "type": "hls",
+    "streamUrl": "https://5d658d7e9f562.streamlock.net/koogi.tv/koogi.smil/playlist.m3u8",
+    "fallbackUrl": "https://5d658d7e9f562.streamlock.net/koogi.tv/koogi.smil/playlist.m3u8",
+    "logo": "https://i.imgur.com/zojMTP9.png",
+    "sortOrder": 493
+  },
+  {
+    "id": "ch-1798739082488",
+    "name": "تها TV",
+    "category": "kids",
+    "language": "ar",
+    "type": "hls",
+    "streamUrl": "https://stream.starmenajo.com/hls/app/live/ts:fhd.m3u8",
+    "fallbackUrl": "https://stream.starmenajo.com/hls/app/live/ts:fhd.m3u8",
+    "logo": "https://i.imgur.com/hdsrxvX.png",
+    "sortOrder": 494
+  },
+  {
+    "id": "ch-1798739082489",
+    "name": "أفارين TV",
+    "category": "kids",
+    "language": "ku",
+    "type": "hls",
+    "streamUrl": "https://65f16f0fdfc51.streamlock.net/afarinTV/livestream/playlist.m3u8",
+    "fallbackUrl": "https://65f16f0fdfc51.streamlock.net/afarinTV/livestream/playlist.m3u8",
+    "logo": "https://i.imgur.com/6MnXD7g.png",
+    "sortOrder": 495
+  },
+  {
+    "id": "ch-1798739082490",
+    "name": "زاروك TV",
+    "category": "kids",
+    "language": "ku",
+    "type": "hls",
+    "streamUrl": "https://zindikurmanci.zaroktv.com.tr/hls/stream.m3u8",
+    "fallbackUrl": "https://zindikurmanci.zaroktv.com.tr/hls/stream.m3u8",
+    "logo": "https://i.imgur.com/o0eevnb.png",
+    "sortOrder": 496
+  },
+  {
+    "id": "ch-1798739082491",
+    "name": "Spacetoon Turkey",
+    "category": "kids",
+    "language": "tr",
+    "type": "hls",
+    "streamUrl": "https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8",
+    "fallbackUrl": "https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8",
+    "logo": "https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png",
+    "sortOrder": 497
+  },
+  {
+    "id": "ch-1798739082492",
+    "name": "Minika GO",
+    "category": "kids",
+    "language": "tr",
+    "type": "hls",
+    "streamUrl": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago/minikago.m3u8",
+    "fallbackUrl": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago/minikago.m3u8",
+    "logo": "https://i.imgur.com/qIoipDq.png",
+    "sortOrder": 498
+  },
+  {
+    "id": "ch-1798739082493",
+    "name": "TRT Diyanet Cocuk",
+    "category": "kids",
+    "language": "tr",
+    "type": "hls",
+    "streamUrl": "https://tv-trtdiyanetcocuk.medya.trt.com.tr/master.m3u8",
+    "fallbackUrl": "https://tv-trtdiyanetcocuk.medya.trt.com.tr/master.m3u8",
+    "logo": "https://i.imgur.com/8PmXz9t.png",
+    "sortOrder": 499
+  },
+  {
+    "id": "ch-1798739082494",
+    "name": "Baby Shark TV",
+    "category": "kids",
+    "language": "en",
+    "type": "hls",
+    "streamUrl": "https://newidco-babysharktv-1-us.roku.wurl.tv/playlist.m3u8",
+    "fallbackUrl": "https://newidco-babysharktv-1-us.roku.wurl.tv/playlist.m3u8",
+    "logo": "https://i.imgur.com/SbBKr8L.png",
+    "sortOrder": 500
+  },
+  {
+    "id": "ch-1798739082495",
+    "name": "Botflix Kids",
+    "category": "kids",
+    "language": "en",
+    "type": "hls",
+    "streamUrl": "https://hls.botflix.tv/kids/index.m3u8",
+    "fallbackUrl": "https://hls.botflix.tv/kids/index.m3u8",
+    "logo": "https://botflixkids.com/assets/img/bk-badge-160.webp",
+    "sortOrder": 501
+  },
+  {
+    "id": "ch-1798739082496",
+    "name": "ducktv",
+    "category": "kids",
+    "language": "none",
+    "type": "hls",
+    "streamUrl": "https://dash3.antik.sk/live/duck_tv/index.m3u8",
+    "fallbackUrl": "https://dash3.antik.sk/live/duck_tv/index.m3u8",
+    "logo": "https://i.imgur.com/gRFQ35W.png",
+    "sortOrder": 502
+  },
+  {
+    "id": "ch-1798739082497",
+    "name": "ducktv PLUS",
+    "category": "kids",
+    "language": "none",
+    "type": "hls",
+    "streamUrl": "https://dash3.antik.sk/live/test_duck_plus/playlist.m3u8",
+    "fallbackUrl": "https://dash3.antik.sk/live/test_duck_plus/playlist.m3u8",
+    "logo": "https://i.imgur.com/RFhxfOx.png",
+    "sortOrder": 503
+  },
+  {
+    "id": "ch-1798739082498",
+    "name": "Akili Kids",
+    "category": "kids",
+    "language": "en",
+    "type": "hls",
+    "streamUrl": "https://m6.livecdn.io/akilikids.co.ke/akilikids.smil/playlist.m3u8",
+    "fallbackUrl": "https://m6.livecdn.io/akilikids.co.ke/akilikids.smil/playlist.m3u8",
+    "logo": "https://i.imgur.com/xFm2co6.png",
+    "sortOrder": 504
+  },
+  {
+    "id": "ch-1798739082499",
+    "name": "Green Gold TV",
+    "category": "kids",
+    "language": "hi",
+    "type": "hls",
+    "streamUrl": "https://cc-szrmqvu8zkg16.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-szrmqvu8zkg16/greengold/stream/grngld/playlist.m3u8",
+    "fallbackUrl": "https://cc-szrmqvu8zkg16.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-szrmqvu8zkg16/greengold/stream/grngld/playlist.m3u8",
+    "logo": "https://i.ibb.co/TDPsPVkT/Greengoldtv.png",
+    "sortOrder": 505
+  },
+  {
+    "id": "ch-1798739082500",
+    "name": "EBS Kids",
+    "category": "kids",
+    "language": "ko",
+    "type": "hls",
+    "streamUrl": "https://ebsonair.ebs.co.kr/ebsufamilypc/familypc1m/playlist.m3u8",
+    "fallbackUrl": "https://ebsonair.ebs.co.kr/ebsufamilypc/familypc1m/playlist.m3u8",
+    "logo": "https://i.imgur.com/62oo8Bx.png",
+    "sortOrder": 506
+  },
+  {
+    "id": "ch-1798739082501",
+    "name": "Boom",
+    "category": "kids",
+    "language": "th",
+    "type": "hls",
+    "streamUrl": "https://live-us1.thaimomo.com/live-as/chboomerang-2/chunklist_w135479847.m3u8",
+    "fallbackUrl": "https://live-us1.thaimomo.com/live-as/chboomerang-2/chunklist_w135479847.m3u8",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/a/af/BoomThailand2025.png",
+    "sortOrder": 507
   }
+
 ];
 
 const DEFAULT_RADIOS = [
